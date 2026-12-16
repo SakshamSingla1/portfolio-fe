@@ -184,3 +184,30 @@
         border-top-color: var(--color-neutral-700) !important;
     }
 }
+/* ── AI assistant ────────────────────────────────────────────────────────
+   .ai-rich: formatting for AI-written HTML previews (copilot cards, write
+   assistant). .ai-shimmer-text: "thinking" label; static under reduced motion. */
+.ai-rich p { margin: 0 0 0.5em; }
+.ai-rich p:last-child { margin-bottom: 0; }
+.ai-rich ul, .ai-rich ol { margin: 0.25em 0 0.5em; padding-left: 1.25em; }
+.ai-rich ul { list-style: disc; }
+.ai-rich ol { list-style: decimal; }
+.ai-rich li { margin: 0.15em 0; }
+.ai-rich h2, .ai-rich h3 { font-weight: 700; margin: 0.6em 0 0.3em; }
+.ai-rich strong { font-weight: 700; }
+
+.ai-shimmer-text {
+  background: linear-gradient(90deg, var(--color-neutral-400) 0%, var(--color-primary-500) 50%, var(--color-neutral-400) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ai-shimmer 1.6s linear infinite;
+}
+@keyframes ai-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-shimmer-text { animation: none; color: var(--color-neutral-500); background: none; }
+}

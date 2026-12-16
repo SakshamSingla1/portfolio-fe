@@ -6,7 +6,7 @@ export interface PortfolioTemplateOption {
     description: string;
 }
 
-// These 3 are hand-built React component trees shipped in portfolio-main's
+// These are hand-built React component trees shipped in portfolio-main's
 // bundle, not admin-authorable data — so unlike Color Themes, this list is a
 // fixed constant rather than a paginated catalog fetched from the backend.
 export const PORTFOLIO_TEMPLATES: PortfolioTemplateOption[] = [
@@ -17,4 +17,6 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplateOption[] = [
     { key: "TERMINAL", name: "Terminal", description: "Developer-themed IDE/terminal window hero with monospace type throughout." },
     { key: "ELEGANT", name: "Elegant", description: "Refined and understated — narrow column, generous whitespace, muted accents." },
     { key: "CREATIVE", name: "Creative", description: "Playful and colorful — organic blob shapes, gradient text, rounded everything." },
+    { key: "BENTO", name: "Bento", description: "Tile-grid hero (portrait, stats, current role, toolbox) with every section in its own animated card." },
+    { key: "NOIR", name: "Noir", description: "Cinematic and dark: giant curtain-reveal name, grayscale portrait, outlined skills ticker, numbered chapters." },
 ];

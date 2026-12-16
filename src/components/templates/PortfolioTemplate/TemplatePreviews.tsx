@@ -126,3 +126,51 @@ export const CreativeTemplatePreview: React.FC = () => {
     </div>
   );
 };
+
+export const BentoTemplatePreview: React.FC = () => {
+  const colors = useColors();
+  const tile: React.CSSProperties = { background: colors.neutral800, border: `1px solid ${colors.neutral700}`, borderRadius: 5 };
+  return (
+    <div className="w-full h-full grid grid-cols-6 grid-rows-4 gap-1" style={{ background: colors.neutral900, padding: 8 }}>
+      <div className="col-span-4 row-span-2 flex flex-col justify-end gap-1" style={{ ...tile, padding: 6 }}>
+        <MiniBar w="70%" h={6} color={colors.neutral100} radius={2} />
+        <div style={{ width: "40%", height: 5, borderRadius: 999, background: `linear-gradient(90deg, ${colors.primary500}, ${colors.accent500})` }} />
+      </div>
+      <div className="col-span-2 row-span-2" style={{ ...tile, background: `linear-gradient(160deg, ${colors.primary600}, ${colors.accent700})` }} />
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="col-span-2" style={{ ...tile, padding: 5 }}>
+          <MiniBar w="45%" h={5} color={i === 1 ? colors.primary300 : colors.neutral200} radius={2} />
+        </div>
+      ))}
+      <div className="col-span-4 flex items-center gap-1" style={{ ...tile, padding: 5 }}>
+        {[0, 1, 2, 3].map((i) => <div key={i} style={{ width: 12, height: 5, borderRadius: 2, background: colors.neutral600 }} />)}
+      </div>
+      <div className="col-span-2" style={tile} />
+    </div>
+  );
+};
+
+export const NoirTemplatePreview: React.FC = () => {
+  const colors = useColors();
+  return (
+    <div className="w-full h-full flex flex-col relative overflow-hidden" style={{ background: "#07070a", padding: 10 }}>
+      <div style={{ height: 1, background: colors.neutral700, marginBottom: 8 }} />
+      <div className="flex flex-1 items-end gap-2">
+        <div className="flex-1 flex flex-col gap-1">
+          <MiniBar w="80%" h={9} color={colors.neutral100} radius={1} />
+          <div style={{ width: "62%", height: 9, borderRadius: 1, background: `linear-gradient(90deg, ${colors.neutral100}, ${colors.primary300}, ${colors.accent300})` }} />
+          <MiniBar w="34%" h={2} color={colors.neutral400} />
+        </div>
+        <div style={{ width: 26, height: 34, borderRadius: "999px 999px 4px 4px", background: `linear-gradient(180deg, ${colors.neutral500}, ${colors.neutral800})` }} />
+      </div>
+      <div className="flex gap-1.5 mt-2 items-center" style={{ borderTop: `1px solid ${colors.neutral800}`, paddingTop: 5 }}>
+        {[0, 1, 2].map((i) => (
+          <React.Fragment key={i}>
+            <div style={{ width: 22, height: 6, borderRadius: 1, border: `1px solid ${colors.neutral600}` }} />
+            <div style={{ width: 4, height: 4, transform: "rotate(45deg)", background: colors.primary400 }} />
+          </React.Fragment>
+        ))}
+      </div>
+    </div>
+  );
+};

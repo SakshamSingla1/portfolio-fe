@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useFormik } from "formik";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Yup from "yup";
-import { FiEdit, FiDownload, FiFile, FiGlobe, FiMail, FiMapPin, FiSettings, FiCode, FiLock } from "react-icons/fi";
+import { FiEdit, FiUser, FiDownload, FiFile, FiGlobe, FiMail, FiMapPin, FiSettings, FiCode, FiLock } from "react-icons/fi";
 import { ADMIN_ROUTES, MODE } from "../../../utils/constant";
 import { getOptimizedImageUrl } from "../../../utils/helper";
 import { HTTP_STATUS, useColors } from "../../../utils/types";
@@ -11,6 +11,7 @@ import { useProfileService, type ProfileRequest } from "../../../services/usePro
 import { useSnackbar } from "../../../contexts/SnackbarContext";
 import ProfileFormTemplate, { SectionCard } from "../../templates/Profile/ProfileForm.template";
 import Button from "../../atoms/Button/Button";
+import { PageHeaderBanner } from "../../templates/Dashboard/shared/DashboardUI";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 
 const API_BASE = import.meta.env.VITE_API_V1_URL as string;
@@ -266,32 +267,23 @@ const ProfilePage: React.FC = () => {
   };
 
   return (
-    <div className="relative">
-      <div className="relative" style={{ padding: isMobile ? "20px 0px" : "32px 24px" }}>
-        {!isEditMode && (
-          isMobile ? (
-            <button
+    <div className="relative" style={{ padding: isMobile ? "8px 4px 16px" : "16px 16px 24px" }}>
+      <PageHeaderBanner
+        icon={<FiUser size={20} />}
+        title={isEditMode ? "Edit Profile" : "My Profile"}
+        subtitle="Manage your personal & professional information"
+        right={
+          !isEditMode ? (
+            <Button
+              variant="primaryContained"
+              label="Edit Profile"
+              startIcon={<FiEdit />}
               onClick={() => navigate(`${ADMIN_ROUTES.PROFILE}?mode=${MODE.EDIT}`)}
-              className="absolute top-4 right-4 z-10"
-              style={{ backgroundColor: colors.primary50, border: `1px solid ${colors.primary200}`, borderRadius: 12, padding: 8, cursor: "pointer", color: colors.primary500 }}
-            >
-              <FiEdit />
-            </button>
-          ) : (
-            <div className="absolute top-4 right-4 z-10">
-              <Button
-                variant="primaryContained"
-                label="Edit Profile"
-                onClick={() => navigate(`${ADMIN_ROUTES.PROFILE}?mode=${MODE.EDIT}`)}
-              />
-            </div>
-          )
-        )}
-        <h1 className={`font-bold ${isMobile ? "text-xl" : "text-2xl"}`}>{isEditMode ? "Edit Profile" : "My Profile"}</h1>
-        <p className="mt-1" style={{ color: colors.neutral700 }}>
-          Manage your personal & professional information
-        </p>
-      </div>
+              size={isMobile ? "small" : "medium"}
+            />
+          ) : undefined
+        }
+      />
       <div className="pb-10">
         {isLoading ? (
           <div className="py-12 text-center text-sm text-gray-500">

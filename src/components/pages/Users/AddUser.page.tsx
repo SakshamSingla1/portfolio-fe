@@ -11,6 +11,7 @@ import TextField from "../../atoms/TextField/TextField";
 import Button from "../../atoms/Button/Button";
 import CustomRadioGroup, { type RadioOption } from "../../molecules/CustomRadioGroup/CustomRadioGroup";
 import FormShell from "../../templates/Shared/FormShell.template";
+import { FormActions } from "../../templates/Shared/FormSection.template";
 
 const validationSchema = Yup.object({
     fullName: Yup.string().required("Full name is required"),
@@ -178,13 +179,10 @@ const AddUserPage: React.FC = () => {
                     </div>
                 </div>
 
-                <div
-                    className="flex justify-end gap-3 px-5 py-4"
-                    style={{ borderTop: `1px solid ${colors.neutral200}` }}
-                >
+                <FormActions align="end">
                     <Button label="Cancel" variant="tertiaryContained" onClick={onClose} disabled={isSubmitting} />
                     <Button label={isSubmitting ? "Creating..." : "Create User"} variant="primaryContained" type="submit" disabled={isSubmitting} />
-                </div>
+                </FormActions>
             </form>
         </FormShell>
     );

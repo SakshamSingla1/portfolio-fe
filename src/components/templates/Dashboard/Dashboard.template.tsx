@@ -14,6 +14,7 @@ import ProfileCompletionTemplate from "./ProfileCompletion.template";
 import RecentMessagesTemplate from "./RecentMessages.template";
 import RecentActivitiesTemplate from "./RecentActivities.template";
 import QuickActionsTemplate from "./QuickActions.template";
+import AiInsightsTemplate from "./AiInsights.template";
 import MilestoneCelebration from "./MilestoneCelebration";
 import { Card, SectionLabel, SkeletonBlock, AmbientAurora } from "./shared/DashboardUI";
 import { METRIC_COLORS } from "./shared/sectionColors";
@@ -231,41 +232,22 @@ const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ dashboardData }) 
   const profileImg = dashboardData?.profileSummary?.profileImageUrl || "";
   const firstName = fullName.split(" ")[0] || "there";
 
-  // Mirrors the real layout (stat grid, engagement strip, two-column cards) rather
-  // than arbitrary gray blocks, so the loading state doesn't jump/reflow once data lands.
-  const Skeleton = () => (
-    <div className="space-y-5">
-      <div className={`grid ${isMobile ? "grid-cols-2" : "grid-cols-4"} gap-px rounded-2xl overflow-hidden`} style={{ background: colors.neutral300 }}>
-        {Array.from({ length: isMobile ? 4 : 4 }).map((_, i) => (
-          <div key={i} style={{ background: colors.neutral0, padding: isMobile ? "18px 14px" : "22px 20px" }}>
-            <SkeletonBlock height={42} className="!rounded-xl !w-[42px]" />
-            <SkeletonBlock height={30} className="!w-16 mt-4" />
-            <SkeletonBlock height={8} className="!w-12 mt-2" />
-          </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+  // Bento skeleton tiles: same spans as the loaded grid below, so nothing
+  // reflows once data lands.
+  const BentoSkeleton = () => (
+    <>
+      <div className="lg:col-span-8"><SkeletonBlock height={isMobile ? 150 : 128} /></div>
+      <div className="lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:row-span-3"><SkeletonBlock height={420} /></div>
+      <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[0, 1, 2].map((i) => (
           <SkeletonBlock key={i} height={72} />
         ))}
       </div>
-
-      <SkeletonBlock height={260} />
-
-      <div className={`grid gap-5 ${isMobile ? "grid-cols-1" : "grid-cols-12"}`}>
-        <div className={isMobile ? "space-y-5" : "col-span-7 space-y-5"}>
-          {[220, 180].map((h, i) => (
-            <SkeletonBlock key={i} height={h} />
-          ))}
-        </div>
-        <div className={isMobile ? "space-y-5" : "col-span-5 space-y-5"}>
-          {[180, 200].map((h, i) => (
-            <SkeletonBlock key={i} height={h} />
-          ))}
-        </div>
-      </div>
-    </div>
+      <div className="lg:col-span-12"><SkeletonBlock height={260} /></div>
+      <div className="lg:col-span-7 lg:row-span-2"><SkeletonBlock height={380} /></div>
+      <div className="lg:col-span-5"><SkeletonBlock height={180} /></div>
+      <div className="lg:col-span-5"><SkeletonBlock height={180} /></div>
+    </>
   );
 
   const buildFocusChips = () => {
@@ -304,6 +286,16 @@ const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ dashboardData }) 
     return chips;
   };
 
+  const focusChips = buildFocusChips();
+
+  /* ─── Bento layout (lg+: 12-column grid) ───────────────────────────────
+   *  ┌──────────── Hero (8) ────────────┐┌─ Portfolio ─┐
+   *  ├──────────── Stats (8) ───────────┤│   Score     │
+   *  ├────────── Engagement (8) ────────┤│  (4 × 3)    │
+   *  ├──────────────── View analytics (12) ────────────┤
+   *  ├────── Recent messages (7 × 2) ───┐┌ Activity(5) ┤
+   *  │                                  │├ Quick Add(5)┤
+   *  Below lg every tile stacks in a single column, in DOM order. */
   return (
     <div style={{ padding: isMobile ? "12px 10px 24px" : "20px 20px 32px", position: "relative", overflow: "hidden" }}>
       <AmbientAurora />
@@ -311,97 +303,86 @@ const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ dashboardData }) 
       <MilestoneCelebration dashboardData={dashboardData} />
 
       <motion.div
-        initial={{ opacity: 0, y: -6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="mb-5"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch"
+        variants={WAVE_CONTAINER}
+        initial="hidden"
+        animate="visible"
       >
-        <Card hero>
-          <div className="flex items-center justify-between">
-            <div className="flex-1 min-w-0">
-              <h1
-                className="font-black tracking-tight"
-                style={{
-                  fontSize: isMobile ? 19 : 23,
-                  lineHeight: 1.2,
-                  letterSpacing: "-0.02em",
-                  color: colors.neutral900,
-                }}
-              >
-                {getGreeting()}, {firstName}.
-              </h1>
-              <div className="flex items-center gap-2 mt-1 flex-wrap">
-                <p className="text-xs" style={{ color: colors.neutral500 }}>{formatDate()}</p>
-                {profileTitle && (
-                  <>
-                    <span style={{ color: colors.neutral300, fontSize: 10 }}>·</span>
-                    <p className="text-xs font-medium" style={{ color: colors.neutral600 }}>{profileTitle}</p>
-                  </>
-                )}
-                {profileLoc && (
-                  <>
-                    <span style={{ color: colors.neutral300, fontSize: 10 }}>·</span>
-                    <p className="text-xs" style={{ color: colors.neutral500 }}>{profileLoc}</p>
-                  </>
-                )}
+        {/* Hero tile */}
+        <motion.div variants={WAVE_ITEM} className="lg:col-span-8">
+          <Card hero className="h-full">
+            <div className="flex items-center justify-between">
+              <div className="flex-1 min-w-0">
+                <h1
+                  className="font-black tracking-tight"
+                  style={{
+                    fontSize: isMobile ? 19 : 23,
+                    lineHeight: 1.2,
+                    letterSpacing: "-0.02em",
+                    color: colors.neutral900,
+                  }}
+                >
+                  {getGreeting()}, {firstName}.
+                </h1>
+                <div className="flex items-center gap-2 mt-1 flex-wrap">
+                  <p className="text-xs" style={{ color: colors.neutral500 }}>{formatDate()}</p>
+                  {profileTitle && (
+                    <>
+                      <span style={{ color: colors.neutral300, fontSize: 10 }}>·</span>
+                      <p className="text-xs font-medium" style={{ color: colors.neutral600 }}>{profileTitle}</p>
+                    </>
+                  )}
+                  {profileLoc && (
+                    <>
+                      <span style={{ color: colors.neutral300, fontSize: 10 }}>·</span>
+                      <p className="text-xs" style={{ color: colors.neutral500 }}>{profileLoc}</p>
+                    </>
+                  )}
+                </div>
+                <div className="mt-2.5">
+                  <LiveSiteControl
+                    portfolioUrl={dashboardData?.profileSummary?.portfolioUrl}
+                    isMobile={isMobile}
+                  />
+                </div>
               </div>
-              <div className="mt-2.5">
-                <LiveSiteControl
-                  portfolioUrl={dashboardData?.profileSummary?.portfolioUrl}
-                  isMobile={isMobile}
-                />
-              </div>
+
+              {fullName && (
+                <div className="ml-4 shrink-0">
+                  {profileImg ? (
+                    <img
+                      src={profileImg}
+                      alt={fullName}
+                      className="rounded-full object-cover"
+                      style={{
+                        width: isMobile ? 40 : 56,
+                        height: isMobile ? 40 : 56,
+                        border: `1.5px solid ${colors.neutral300}`,
+                      }}
+                    />
+                  ) : (
+                    <div
+                      className="rounded-full flex items-center justify-center font-bold"
+                      style={{
+                        width: isMobile ? 40 : 56,
+                        height: isMobile ? 40 : 56,
+                        fontSize: isMobile ? 14 : 18,
+                        ...avatarPalette(fullName, isDark),
+                        border: `1.5px solid ${colors.neutral300}`,
+                      }}
+                    >
+                      {getInitials(fullName)}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
-            {fullName && (
-              <div className="ml-4 shrink-0">
-                {profileImg ? (
-                  <img
-                    src={profileImg}
-                    alt={fullName}
-                    className="rounded-full object-cover"
-                    style={{
-                      width: isMobile ? 40 : 48,
-                      height: isMobile ? 40 : 48,
-                      border: `1.5px solid ${colors.neutral300}`,
-                    }}
-                  />
-                ) : (
-                  <div
-                    className="rounded-full flex items-center justify-center font-bold"
-                    style={{
-                      width: isMobile ? 40 : 48,
-                      height: isMobile ? 40 : 48,
-                      fontSize: isMobile ? 14 : 16,
-                      ...avatarPalette(fullName, isDark),
-                      border: `1.5px solid ${colors.neutral300}`,
-                    }}
-                  >
-                    {getInitials(fullName)}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </Card>
-      </motion.div>
-
-      {!dashboardData ? (
-        <Skeleton />
-      ) : (
-        <motion.div className="space-y-5" variants={WAVE_CONTAINER} initial="hidden" animate="visible">
-
-          <motion.div variants={WAVE_ITEM}>
-            <StatsTemplate stats={dashboardData.stats} />
-          </motion.div>
-
-          {(() => {
-            const chips = buildFocusChips();
-            if (chips.length === 0) return null;
-            return (
-              <motion.div
-                variants={WAVE_ITEM}
-                className="flex items-center gap-2 flex-wrap"
+            {/* Focus chips now live inside the hero tile instead of a loose row */}
+            {focusChips.length > 0 && (
+              <div
+                className="flex items-center gap-2 flex-wrap mt-4 pt-4"
+                style={{ borderTop: `1px dashed ${colors.neutral300}` }}
               >
                 <span
                   className="text-[9px] font-black uppercase tracking-widest shrink-0"
@@ -409,7 +390,7 @@ const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ dashboardData }) 
                 >
                   Focus
                 </span>
-                {chips.map((chip, i) => (
+                {focusChips.map((chip, i) => (
                   <FocusChip
                     key={i}
                     label={chip.label}
@@ -417,79 +398,74 @@ const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ dashboardData }) 
                     onClick={chip.route ? () => navigate(chip.route!) : undefined}
                   />
                 ))}
-              </motion.div>
-            );
-          })()}
-
-          <motion.div variants={WAVE_ITEM}>
-            <EngagementStrip
-              viewStats={dashboardData.viewStats ?? EMPTY_VIEW_STATS}
-              stats={dashboardData.stats}
-            />
-          </motion.div>
-
-          <motion.div variants={WAVE_ITEM}>
-            <ViewAnalyticsTemplate viewStats={dashboardData.viewStats ?? EMPTY_VIEW_STATS} />
-          </motion.div>
-
-          <motion.div variants={WAVE_ITEM} className={`grid gap-5 ${isMobile ? "grid-cols-1" : "grid-cols-12"}`}>
-
-            {/* Left column */}
-            <div className={`space-y-5 ${isMobile ? "" : "col-span-7"}`}>
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.1 }}
-              >
-                <Card>
-                  <SectionLabel count={dashboardData.recentMessages.length}>
-                    Recent Messages
-                  </SectionLabel>
-                  <RecentMessagesTemplate messages={dashboardData.recentMessages} />
-                </Card>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.15 }}
-              >
-                <Card>
-                  <SectionLabel>Quick Add</SectionLabel>
-                  <QuickActionsTemplate missingSections={dashboardData.profileCompletion?.missingSections} />
-                </Card>
-              </motion.div>
-            </div>
-
-            {/* Right column */}
-            <div className={`space-y-5 ${isMobile ? "" : "col-span-5"}`}>
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.12 }}
-              >
-                <Card>
-                  <SectionLabel>Portfolio Score</SectionLabel>
-                  <ProfileCompletionTemplate profileCompletion={dashboardData.profileCompletion} />
-                </Card>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.18 }}
-              >
-                <Card>
-                  <SectionLabel count={dashboardData.recentActivities.length}>
-                    Activity
-                  </SectionLabel>
-                  <RecentActivitiesTemplate activities={dashboardData.recentActivities} />
-                </Card>
-              </motion.div>
-            </div>
-          </motion.div>
+              </div>
+            )}
+          </Card>
         </motion.div>
-      )}
+
+        {!dashboardData ? (
+          <BentoSkeleton />
+        ) : (
+          <>
+            {/* Stats tile */}
+            <motion.div variants={WAVE_ITEM} className="lg:col-span-8">
+              <StatsTemplate stats={dashboardData.stats} />
+            </motion.div>
+
+            {/* Portfolio score: tall tile pinned to the right of the top three rows */}
+            <motion.div variants={WAVE_ITEM} className="lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:row-span-3">
+              <Card className="h-full">
+                <SectionLabel>Portfolio Score</SectionLabel>
+                <ProfileCompletionTemplate profileCompletion={dashboardData.profileCompletion} />
+              </Card>
+            </motion.div>
+
+            {/* Engagement tiles */}
+            <motion.div variants={WAVE_ITEM} className="lg:col-span-8">
+              <EngagementStrip
+                viewStats={dashboardData.viewStats ?? EMPTY_VIEW_STATS}
+                stats={dashboardData.stats}
+              />
+            </motion.div>
+
+            {/* AI briefing: full-width band */}
+            <motion.div variants={WAVE_ITEM} className="lg:col-span-12">
+              <AiInsightsTemplate />
+            </motion.div>
+
+            {/* Analytics: full-width band */}
+            <motion.div variants={WAVE_ITEM} className="lg:col-span-12">
+              <ViewAnalyticsTemplate viewStats={dashboardData.viewStats ?? EMPTY_VIEW_STATS} />
+            </motion.div>
+
+            {/* Recent messages: tall tile */}
+            <motion.div variants={WAVE_ITEM} className="lg:col-span-7 lg:row-span-2">
+              <Card className="h-full">
+                <SectionLabel count={dashboardData.recentMessages.length}>
+                  Recent Messages
+                </SectionLabel>
+                <RecentMessagesTemplate messages={dashboardData.recentMessages} />
+              </Card>
+            </motion.div>
+
+            <motion.div variants={WAVE_ITEM} className="lg:col-span-5">
+              <Card className="h-full">
+                <SectionLabel count={dashboardData.recentActivities.length}>
+                  Activity
+                </SectionLabel>
+                <RecentActivitiesTemplate activities={dashboardData.recentActivities} />
+              </Card>
+            </motion.div>
+
+            <motion.div variants={WAVE_ITEM} className="lg:col-span-5">
+              <Card className="h-full">
+                <SectionLabel>Quick Add</SectionLabel>
+                <QuickActionsTemplate missingSections={dashboardData.profileCompletion?.missingSections} />
+              </Card>
+            </motion.div>
+          </>
+        )}
+      </motion.div>
       </div>
     </div>
   );

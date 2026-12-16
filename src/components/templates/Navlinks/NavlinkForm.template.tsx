@@ -11,6 +11,7 @@ import { useColors } from '../../../utils/types';
 import { formatToEnumKey, makeRoute } from '../../../utils/helper';
 import { type NavlinkRequest, type NavlinkResponse } from '../../../services/useNavlinkService';
 import FormShell from '../Shared/FormShell.template';
+import { FormSection, FormActions } from "../Shared/FormSection.template";
 
 interface NavlinkFormTemplateProps {
   onSubmit: (values: NavlinkRequest) => void;
@@ -78,14 +79,7 @@ const NavlinkFormTemplate: React.FC<NavlinkFormTemplateProps> = ({
     >
       <div className="px-3 py-4 sm:p-6">
         <div className="space-y-6 sm:space-y-8">
-          <div
-            className="px-3 py-4 sm:p-6 rounded-xl shadow-sm border"
-            style={{ backgroundColor: colors.neutral0, borderColor: colors.neutral300 }}
-          >
-            <h3 className="text-lg font-semibold mb-4 flex items-center" style={{ color: colors.neutral900 }}>
-              <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.warning500 }} />
-              Navlink Details
-            </h3>
+          <FormSection title="Navlink Details" accent={colors.warning500}>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <TextField
@@ -140,16 +134,9 @@ const NavlinkFormTemplate: React.FC<NavlinkFormTemplateProps> = ({
                 inputProps={{ min: 0 }}
               />
             </div>
-          </div>
+          </FormSection>
 
-          <div
-            className="px-3 py-4 sm:p-6 rounded-xl shadow-sm border"
-            style={{ backgroundColor: colors.neutral0, borderColor: colors.neutral300 }}
-          >
-            <h3 className="text-lg font-semibold mb-4 flex items-center" style={{ color: colors.neutral900 }}>
-              <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.success500 }} />
-              Navlink Status
-            </h3>
+          <FormSection title="Navlink Status" accent={colors.success500}>
 
             <CustomRadioGroup
               name="status"
@@ -162,9 +149,9 @@ const NavlinkFormTemplate: React.FC<NavlinkFormTemplateProps> = ({
               onChange={formik.handleChange}
               disabled={mode === MODE.VIEW}
             />
-          </div>
+          </FormSection>
 
-          <div className="flex justify-between gap-3 pt-4">
+          <FormActions>
             <Button
               label="Cancel"
               variant="tertiaryContained"
@@ -181,7 +168,7 @@ const NavlinkFormTemplate: React.FC<NavlinkFormTemplateProps> = ({
                 disabled={formik.isSubmitting}
               />
             )}
-          </div>
+          </FormActions>
         </div>
       </div>
     </FormShell>

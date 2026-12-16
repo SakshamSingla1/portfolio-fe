@@ -14,6 +14,7 @@ import { ADMIN_ROUTES, MODE } from '../../../utils/constant';
 import { enumToNormalKey, makeRoute } from '../../../utils/helper';
 import FormShell from '../Shared/FormShell.template';
 import { useSnackbar } from '../../../hooks/useSnackBar';
+import { FormSection, FormActions } from "../Shared/FormSection.template";
 
 interface RoleFormTemplateProps {
     roleDetails?: RolePermissionResponseDTO | null;
@@ -216,11 +217,7 @@ const RoleFormTemplate: React.FC<RoleFormTemplateProps> = ({ roleDetails, mode, 
         >
             <div className="px-3 py-4 sm:p-6">
                 <div className="space-y-6 sm:space-y-8">
-                    <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm border" style={{ backgroundColor: colors.neutral50, borderColor: colors.neutral300 }}>
-                        <h3 className="text-lg font-semibold mb-4 flex items-center" style={{ color: colors.neutral900 }}>
-                            <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.primary500 }} />
-                            Role Details
-                        </h3>
+                    <FormSection title="Role Details" accent={colors.primary500}>
 
                         <div className="grid grid-cols-2 gap-6">
                             <TextField
@@ -244,13 +241,9 @@ const RoleFormTemplate: React.FC<RoleFormTemplateProps> = ({ roleDetails, mode, 
                                 helperText={Boolean(formik.touched.description && formik.errors.description) ? formik.errors.description : ''}
                             />
                         </div>
-                    </div>
+                    </FormSection>
 
-                    <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm border" style={{ backgroundColor: colors.neutral50, borderColor: colors.neutral300 }}>
-                        <h3 className="text-lg font-semibold mb-4 flex items-center" style={{ color: colors.neutral900 }}>
-                            <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.success500 }} />
-                            Role Status
-                        </h3>
+                    <FormSection title="Role Status" accent={colors.success500}>
 
                         <CustomRadioGroup
                             name="status"
@@ -263,13 +256,9 @@ const RoleFormTemplate: React.FC<RoleFormTemplateProps> = ({ roleDetails, mode, 
                             onChange={formik.handleChange}
                             disabled={mode === MODE.VIEW}
                         />
-                    </div>
+                    </FormSection>
 
-                    <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm border" style={{ backgroundColor: colors.neutral50, borderColor: colors.neutral300 }}>
-                        <h3 className="text-lg font-semibold mb-4 flex items-center" style={{ color: colors.neutral900 }}>
-                            <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.warning500 }} />
-                            Permissions
-                        </h3>
+                    <FormSection title="Permissions" accent={colors.warning500}>
                         <div>
                             <div className="rounded-lg p-4 mb-6 border" style={{ backgroundColor: colors.neutral100, borderColor: colors.neutral300 }}>
                                 <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
@@ -403,9 +392,9 @@ const RoleFormTemplate: React.FC<RoleFormTemplateProps> = ({ roleDetails, mode, 
                                 })}
                             </div>
                         </div>
-                    </div>
+                    </FormSection>
 
-                    <div className="flex justify-between gap-3 pt-4">
+                    <FormActions>
                         <Button
                             label="Cancel"
                             variant="tertiaryContained"
@@ -420,7 +409,7 @@ const RoleFormTemplate: React.FC<RoleFormTemplateProps> = ({ roleDetails, mode, 
                                 disabled={formik.isSubmitting}
                             />
                         )}
-                    </div>
+                    </FormActions>
                 </div>
             </div>
         </FormShell>

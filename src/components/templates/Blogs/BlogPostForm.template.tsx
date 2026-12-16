@@ -21,6 +21,7 @@ import type { ImageUploadResponse } from "../../../services/useProfileService";
 import {
     FiTrash2, FiHash, FiPlus, FiLoader, FiX, FiMinus,
 } from "react-icons/fi";
+import { FormSection, FormActions } from "../Shared/FormSection.template";
 
 const generateSlug = (title: string) =>
     title
@@ -284,15 +285,6 @@ const BlogPostFormTemplate: React.FC<BlogPostFormTemplateProps> = ({
 
     const onClose = () => navigate(ADMIN_ROUTES.BLOGS);
 
-    const cardStyle: React.CSSProperties = {
-        background: colors.neutral0,
-        border: `1.5px solid ${colors.neutral300}`,
-    };
-
-    const sectionTitleStyle: React.CSSProperties = {
-        color: colors.neutral800,
-    };
-
     return (
         <>
         <style>{`
@@ -324,11 +316,7 @@ const BlogPostFormTemplate: React.FC<BlogPostFormTemplateProps> = ({
                     {/* ── LEFT COLUMN ── */}
                     <div className="flex flex-col gap-5">
 
-                        <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                            <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                                <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.primary500 }} />
-                                Post Details
-                            </h3>
+                        <FormSection title="Post Details" accent={colors.primary500}>
                             <div className="flex flex-col gap-6">
 
                                 <div>
@@ -387,13 +375,9 @@ const BlogPostFormTemplate: React.FC<BlogPostFormTemplateProps> = ({
                                     )}
                                 </div>
                             </div>
-                        </div>
+                        </FormSection>
 
-                        <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={{ ...cardStyle, overflow: "visible" }}>
-                            <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                                <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.secondary500 }} />
-                                Content
-                            </h3>
+                        <FormSection title="Content" accent={colors.secondary500}>
                             <RichTextEditor
                                 label=""
                                 placeholder="Write your blog post content here…"
@@ -413,14 +397,10 @@ const BlogPostFormTemplate: React.FC<BlogPostFormTemplateProps> = ({
                                 </span>
                                 <span style={{ marginLeft: "auto", fontSize: 11, color: colors.neutral400 }}>Rich text · HTML</span>
                             </div>
-                        </div>
+                        </FormSection>
 
-                        <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-lg font-semibold flex items-center" style={sectionTitleStyle}>
-                                    <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.warning500 }} />
-                                    Excerpt
-                                </h3>
+                        <FormSection title="Excerpt" accent={colors.warning500}>
+                            <div className="flex items-center justify-end mb-3">
                                 <span style={{ fontSize: 11, fontVariantNumeric: "tabular-nums", color: formik.values.excerpt.length > 450 ? colors.warning500 : colors.neutral400, fontWeight: 600 }}>
                                     {formik.values.excerpt.length} / 500
                                 </span>
@@ -442,19 +422,15 @@ const BlogPostFormTemplate: React.FC<BlogPostFormTemplateProps> = ({
                             {formik.touched.excerpt && formik.errors.excerpt && (
                                 <p style={{ fontSize: 12, color: colors.error500, marginTop: 6 }}>{String(formik.errors.excerpt)}</p>
                             )}
-                        </div>
+                        </FormSection>
 
                     </div>
 
                     {/* ── RIGHT COLUMN ── */}
                     <div className="flex flex-col gap-4">
 
-                        <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-lg font-semibold flex items-center" style={sectionTitleStyle}>
-                                    <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: statusColors[formik.values.status]?.dot ?? colors.warning500 }} />
-                                    Status
-                                </h3>
+                        <FormSection title="Status" accent={statusColors[formik.values.status]?.dot ?? colors.warning500}>
+                            <div className="flex items-center justify-end mb-3">
                                 <span style={{ fontSize: 10, fontWeight: 800, padding: "2px 8px", borderRadius: 999, background: statusColors[formik.values.status]?.bg, color: statusColors[formik.values.status]?.text, letterSpacing: ".05em", textTransform: "uppercase" as const }}>
                                     {formik.values.status}
                                 </span>
@@ -478,13 +454,9 @@ const BlogPostFormTemplate: React.FC<BlogPostFormTemplateProps> = ({
                                     {STATUS_OPTIONS.find(o => o.value === formik.values.status)?.hint}
                                 </p>
                             </div>
-                        </div>
+                        </FormSection>
 
-                        <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                            <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                                <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.success500 }} />
-                                Cover Image
-                            </h3>
+                        <FormSection title="Cover Image" accent={colors.success500}>
                             <ImageUpload
                                 label=""
                                 value={coverValue}
@@ -498,14 +470,10 @@ const BlogPostFormTemplate: React.FC<BlogPostFormTemplateProps> = ({
                             <p style={{ fontSize: 11, color: colors.neutral400, marginTop: 8, textAlign: "center" as const, lineHeight: 1.5 }}>
                                 1200 × 630 px recommended
                             </p>
-                        </div>
+                        </FormSection>
 
-                        <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-lg font-semibold flex items-center" style={sectionTitleStyle}>
-                                    <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.primary500 }} />
-                                    Tags
-                                </h3>
+                        <FormSection title="Tags" accent={colors.primary500}>
+                            <div className="flex items-center justify-end mb-3">
                                 {selectedTags.length > 0 && (
                                     <span style={{ fontSize: 10, fontWeight: 800, padding: "2px 7px", borderRadius: 999, background: `${colors.primary500}18`, color: colors.primary600, letterSpacing: ".04em" }}>{selectedTags.length}</span>
                                 )}
@@ -577,13 +545,9 @@ const BlogPostFormTemplate: React.FC<BlogPostFormTemplateProps> = ({
                                     </div>
                                 )}
                             </div>
-                        </div>
+                        </FormSection>
 
-                        <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                            <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                                <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.secondary500 }} />
-                                Read Time
-                            </h3>
+                        <FormSection title="Read Time" accent={colors.secondary500}>
                             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 16 }}>
                                 {!isView && (
                                     <button type="button"
@@ -620,13 +584,13 @@ const BlogPostFormTemplate: React.FC<BlogPostFormTemplateProps> = ({
                             <p style={{ fontSize: 11, color: colors.neutral400, textAlign: "center" as const, marginTop: 10, lineHeight: 1.5 }}>
                                 Estimated at ~200 wpm
                             </p>
-                        </div>
+                        </FormSection>
 
                     </div>
                 </div>
 
                 {/* ── BOTTOM ACTIONS BAR ── */}
-                <div className="flex justify-between gap-3">
+                <FormActions>
                     <Button label="Cancel" variant="tertiaryContained" onClick={onClose} />
                     {mode !== MODE.VIEW && (
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -642,7 +606,7 @@ const BlogPostFormTemplate: React.FC<BlogPostFormTemplateProps> = ({
                             <Button label={mode === MODE.ADD ? "Publish" : "Update & Publish"} variant="primaryContained" onClick={handlePublish} disabled={formik.isSubmitting} isLoading={formik.isSubmitting} />
                         </div>
                     )}
-                </div>
+                </FormActions>
 
             </div>
         </FormShell>

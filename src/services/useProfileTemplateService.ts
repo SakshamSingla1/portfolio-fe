@@ -9,7 +9,7 @@ export const PROFILE_TEMPLATE_URLS = {
     GET_TEMPLATE_USERS_COUNT_BY_KEY: "profile-templates/template/:templateKey/count",
 };
 
-export type TemplateKey = "CLASSIC" | "MODERN" | "MINIMAL" | "BOLD" | "TERMINAL" | "ELEGANT" | "CREATIVE";
+export type TemplateKey = "CLASSIC" | "MODERN" | "MINIMAL" | "BOLD" | "TERMINAL" | "ELEGANT" | "CREATIVE" | "BENTO" | "NOIR";
 
 export interface ProfileTemplateRequest {
     templateKey: TemplateKey;

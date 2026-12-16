@@ -81,10 +81,10 @@ interface TableProps {
 const SKELETON_WIDTHS = [55, 75, 45, 65, 80, 40, 70, 50, 60, 35];
 
 const useStyles = createUseStyles((colors: any) => ({
+  // Every table renders inside ListingShell's table tile, which already draws the
+  // border + rounded corners; a second border here read as a box inside a box.
   tableContainer: {
-    borderRadius: '0.75rem',
     overflow: 'hidden',
-    border: `1.5px solid ${colors.neutral300}`,
     backgroundColor: colors.neutral0 || 'white',
     transition: 'all 0.2s ease-in-out',
   },
@@ -114,16 +114,16 @@ const useStyles = createUseStyles((colors: any) => ({
     },
   },
   tableHead: {
-    background: `linear-gradient(180deg, ${colors.primary50} 0%, ${colors.neutral0} 100%)`,
+    background: colors.neutral50,
     '& th': {
-      padding: '0.75rem 1.25rem',
+      padding: '0.8rem 1.25rem',
       textAlign: 'left',
       fontWeight: 700,
       fontSize: '0.6875rem',
       textTransform: 'uppercase',
       letterSpacing: '0.08em',
-      color: colors.primary600,
-      borderBottom: `1px solid ${colors.primary100}`,
+      color: colors.neutral500,
+      borderBottom: `1px solid ${colors.neutral200}`,
       whiteSpace: 'nowrap',
       '&:first-child': {
         borderTopLeftRadius: '0.5rem',
@@ -141,8 +141,8 @@ const useStyles = createUseStyles((colors: any) => ({
     '& tr': {
       transition: 'background-color 0.15s ease, box-shadow 0.15s ease',
       '&:hover': {
-        backgroundColor: `${colors.neutral100}`,
-        boxShadow: `inset 3px 0 0 ${colors.primary400}`,
+        backgroundColor: `${colors.primary500}08`,
+        boxShadow: `inset 3px 0 0 ${colors.primary500}`,
       },
       '&:last-child td': {
         borderBottom: 'none',
@@ -161,22 +161,32 @@ const useStyles = createUseStyles((colors: any) => ({
       },
     },
     '& td': {
-      padding: '0.875rem 1.25rem',
+      padding: '0.9rem 1.25rem',
       borderBottom: `1px solid ${colors.neutral100}`,
       color: colors.neutral700,
       fontSize: '0.875rem',
       lineHeight: '1.5',
+      verticalAlign: 'middle',
       '@media (max-width: 768px)': {
         padding: '0.75rem',
         fontSize: '0.8125rem',
       },
     },
   },
+  // Zebra rows in a neutral tint; the old primary-green tint competed with
+  // the hover highlight and status chips.
+  // Rows cascade in (CSS keyframes, so it's cheap even for 50-row pages);
+  // skipped entirely for users with "Reduce motion" turned on.
+  '@keyframes rowIn': {
+    from: { opacity: 0, transform: 'translateY(6px)' },
+    to: { opacity: 1, transform: 'translateY(0)' },
+  },
+  rowAnimated: {
+    animation: '$rowIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both',
+    '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+  },
   stripedRow: {
-    backgroundColor: `${colors.primary500}06`,
-    '@media (max-width: 768px)': {
-      backgroundColor: `${colors.primary500}04`,
-    },
+    backgroundColor: `${colors.neutral50}99`,
   },
   emptyState: {
     padding: '3rem 1.5rem',
@@ -268,7 +278,7 @@ const useStyles = createUseStyles((colors: any) => ({
   },
   mobileCard: {
     backgroundColor: colors.neutral0 || 'white',
-    borderRadius: '0.5rem',
+    borderRadius: '0.875rem',
     border: `1.5px solid ${colors.neutral300}`,
     padding: '0',
     marginBottom: '0.75rem',
@@ -409,7 +419,7 @@ const EmptyState: React.FC<{ colors: any }> = ({ colors }) => (
       No records found
     </div>
     <div style={{ fontSize: "0.8125rem", color: colors.neutral400 }}>
-      There are no items to display here yet
+      Nothing here yet. Add your first item, or clear the search and filters above.
     </div>
   </div>
 );
@@ -558,9 +568,13 @@ const TableV1: React.FC<TableProps> = ({
 
     return (
       <div
-        key={rowIndex}
-        className={classes.mobileCard}
-        style={isSelected ? { position: 'relative', backgroundColor: `${colors.primary500}0c` } : { position: 'relative' }}
+        key={`${currentPage}-${rowIndex}`}
+        className={clsx(classes.mobileCard, classes.rowAnimated)}
+        style={{
+          position: 'relative',
+          animationDelay: `${Math.min(rowIndex, 10) * 45 + 80}ms`,
+          ...(isSelected ? { backgroundColor: `${colors.primary500}0c` } : null),
+        }}
       >
         <div
           className={classes.mobileCardHeader}
@@ -704,12 +718,16 @@ const TableV1: React.FC<TableProps> = ({
                   const isSelected = rowId !== undefined && selection?.selectedIds.has(rowId);
                   return (
                     <tr
-                      key={rowIndex}
+                      // page in the key so a page change replays the cascade
+                      key={`${currentPage}-${rowIndex}`}
                       className={clsx(
-                        schema.hover && 'hover:opacity-90',
+                        classes.rowAnimated,
                         schema.striped && rowIndex % 2 === 0 && classes.stripedRow
                       )}
-                      style={isSelected ? { backgroundColor: `${colors.primary500}0c` } : undefined}
+                      style={{
+                        animationDelay: `${Math.min(rowIndex, 12) * 35 + 80}ms`,
+                        ...(isSelected ? { backgroundColor: `${colors.primary500}0c` } : null),
+                      }}
                       onClick={() => onRowClick?.(row)}
                     >
                       {selection && (
@@ -724,6 +742,12 @@ const TableV1: React.FC<TableProps> = ({
                             key={col.key}
                             style={{
                               textAlign: col.align || 'left',
+                              ...(col.priority === 'high' && col.type !== 'custom'
+                                ? { fontWeight: 600, color: colors.neutral900 }
+                                : null),
+                              ...(col.key === 'id' || col.label === 'Sr No.'
+                                ? { color: colors.neutral400, width: 72, fontVariantNumeric: 'tabular-nums' }
+                                : null),
                             }}
                           >
                             {getCellView(row[originalIndex], col)}

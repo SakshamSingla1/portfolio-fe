@@ -17,6 +17,7 @@ import { makeRoute } from "../../../utils/helper";
 import { useSnackbar } from "../../../hooks/useSnackBar";
 import * as Yup from "yup";
 import FormShell from '../Shared/FormShell.template';
+import { FormSection, FormActions } from "../Shared/FormSection.template";
 
 const validationSchema = Yup.object().shape({
     // Must match Formik's actual field names below ("roleId"/"status") — a
@@ -162,7 +163,6 @@ const UserFormTemplate: React.FC<UserFormTemplateProps> = ({
     };
 
     const cardStyle: React.CSSProperties = { background: colors.neutral0, border: `1.5px solid ${colors.neutral300}` };
-    const sectionTitleStyle: React.CSSProperties = { color: colors.neutral800 };
 
     const roleChanged = !!user && String(formik.values.roleId) !== String(user.roleId ?? "");
     const statusChanged = !!user && formik.values.status !== user.status;
@@ -198,22 +198,14 @@ const UserFormTemplate: React.FC<UserFormTemplateProps> = ({
             onSubmit={mode !== MODE.VIEW ? () => formik.handleSubmit() : undefined}
         >
             <div className="px-3 py-4 sm:p-6 space-y-6 sm:space-y-8">
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.primary500 }} />
-                        User Information
-                    </h3>
+                <FormSection title="User Information" accent={colors.primary500}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <TextField label="Full Name" {...formik.getFieldProps("fullName")} disabled={true} fullWidth />
                         <TextField label="Username" {...formik.getFieldProps("userName")} disabled={true} fullWidth />
                         <TextField label="Email Address" {...formik.getFieldProps("email")} disabled={true} fullWidth />
                     </div>
-                </div>
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.success500 }} />
-                        Role & Permissions
-                    </h3>
+                </FormSection>
+                <FormSection title="Role & Permissions" accent={colors.success500}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
                             <CustomRadioGroup
@@ -230,12 +222,8 @@ const UserFormTemplate: React.FC<UserFormTemplateProps> = ({
                             )}
                         </div>
                     </div>
-                </div>
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.warning500 }} />
-                        Account Status
-                    </h3>
+                </FormSection>
+                <FormSection title="Account Status" accent={colors.warning500}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
                             <CustomRadioGroup
@@ -252,13 +240,9 @@ const UserFormTemplate: React.FC<UserFormTemplateProps> = ({
                             )}
                         </div>
                     </div>
-                </div>
+                </FormSection>
                 {mode !== MODE.ADD && (
-                    <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                        <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                            <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.primary500 }} />
-                            Subscription Plan
-                        </h3>
+                    <FormSection title="Subscription Plan" accent={colors.primary500}>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <Select
                                 label="Plan"
@@ -307,9 +291,9 @@ const UserFormTemplate: React.FC<UserFormTemplateProps> = ({
                                 />
                             </div>
                         )}
-                    </div>
+                    </FormSection>
                 )}
-                <div className="flex justify-between gap-3">
+                <FormActions>
                     <Button label="Cancel" variant="tertiaryContained" onClick={onClose} disabled={isSubmitting} />
                     {mode !== MODE.VIEW && (
                         <Button
@@ -319,7 +303,7 @@ const UserFormTemplate: React.FC<UserFormTemplateProps> = ({
                             disabled={formik.isSubmitting || isSubmitting}
                         />
                     )}
-                </div>
+                </FormActions>
             </div>
         </FormShell>
         <ConfirmDialog

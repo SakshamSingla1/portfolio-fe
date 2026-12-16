@@ -4,6 +4,7 @@ import { TbNotebook, TbEye, TbEyeOff, TbTrash } from "react-icons/tb";
 import { HTTP_STATUS, useColors } from "../../../utils/types";
 import { useGuestbookService, type GuestbookEntry } from "../../../services/useGuestbookService";
 import { useSnackbar } from "../../../hooks/useSnackBar";
+import { PageHeaderBanner, Card, EmptyState, SkeletonBlock } from "../../templates/Dashboard/shared/DashboardUI";
 
 const PAGE_SIZE = 10;
 
@@ -81,21 +82,27 @@ const GuestbookManagementPage: React.FC = () => {
   };
 
   return (
-    <div className="p-6">
-      <div className="flex items-center gap-3 mb-6">
-        <TbNotebook size={22} style={{ color: colors.primary500 }} />
-        <div>
-          <h1 className="text-lg font-semibold" style={{ color: colors.neutral800 }}>Guestbook</h1>
-          <p className="text-sm" style={{ color: colors.neutral500 }}>
-            Messages visitors have left on your public portfolio. Hidden entries stop showing publicly but aren't deleted.
-          </p>
-        </div>
-      </div>
+    <div style={{ padding: "16px 16px 24px" }}>
+      <PageHeaderBanner
+        icon={<TbNotebook size={20} />}
+        title="Guestbook"
+        subtitle="Messages visitors have left on your public portfolio. Hidden entries stop showing publicly but aren't deleted."
+      />
 
-      {isLoading && <p className="text-sm" style={{ color: colors.neutral500 }}>Loading…</p>}
+      {isLoading && (
+        <div className="flex flex-col gap-3">
+          {[0, 1, 2].map((i) => <SkeletonBlock key={i} height={84} />)}
+        </div>
+      )}
 
       {!isLoading && entries.length === 0 && (
-        <p className="text-sm" style={{ color: colors.neutral500 }}>No guestbook messages yet.</p>
+        <Card>
+          <EmptyState
+            icon={<TbNotebook />}
+            title="No guestbook messages yet"
+            subtitle="When visitors sign the guestbook on your portfolio, their messages will appear here."
+          />
+        </Card>
       )}
 
       <div className="flex flex-col gap-3">
@@ -104,10 +111,11 @@ const GuestbookManagementPage: React.FC = () => {
           return (
             <div
               key={entry.id}
-              className="rounded-xl p-4 flex items-start justify-between gap-4"
+              className="rounded-2xl p-4 sm:p-5 flex items-start justify-between gap-4"
               style={{
-                background: hidden ? colors.neutral50 : "#ffffff",
-                border: `1px solid ${colors.neutral200}`,
+                background: hidden ? colors.neutral50 : colors.neutral0,
+                border: `1.5px solid ${colors.neutral300}`,
+                boxShadow: "0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.03)",
                 opacity: hidden ? 0.7 : 1,
               }}
             >
@@ -140,9 +148,9 @@ const GuestbookManagementPage: React.FC = () => {
                   onClick={() => handleDelete(entry)}
                   title="Delete"
                   className="p-2 rounded-lg"
-                  style={{ background: "#fef2f2", border: "1px solid #fecaca", cursor: "pointer" }}
+                  style={{ background: `${colors.error500}10`, border: `1px solid ${colors.error500}30`, cursor: "pointer" }}
                 >
-                  <TbTrash size={16} color="#ef4444" />
+                  <TbTrash size={16} color={colors.error500} />
                 </button>
               </div>
             </div>

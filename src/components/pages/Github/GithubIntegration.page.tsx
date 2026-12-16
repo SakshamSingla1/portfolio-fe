@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { PageHeaderBanner } from "../../templates/Dashboard/shared/DashboardUI";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSearchParams } from "react-router-dom";
@@ -196,25 +197,12 @@ const GithubIntegrationPage: React.FC = () => {
             transition={{ duration: 0.3 }}
             style={{ padding: "16px 16px 32px" }}
         >
-            <div className="rounded-2xl overflow-hidden mb-5" style={panelStyle}>
-                <div style={{ height: 3, background: `linear-gradient(90deg, ${colors.primary600} 0%, ${colors.primary400}28 100%)` }} />
-                <div className="px-5 py-4 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                        <div className="flex items-center justify-center rounded-xl"
-                            style={{ width: 38, height: 38, background: `${colors.primary500}12`, color: colors.primary600 }}>
-                            <TbBrandGithub size={19} />
-                        </div>
-                        <div>
-                            <h1 className="font-black tracking-tight" style={{ fontSize: 20, color: colors.neutral900, letterSpacing: "-0.025em", margin: 0 }}>
-                                GitHub Integration
-                            </h1>
-                            <p className="text-xs" style={{ color: colors.neutral500, margin: 0 }}>
-                                Auto-sync pinned repos and contribution stats
-                            </p>
-                        </div>
-                    </div>
-
-                    {!isLoading && integration && (
+            <PageHeaderBanner
+                icon={<TbBrandGithub size={20} />}
+                title="GitHub Integration"
+                subtitle="Auto-sync pinned repos and contribution stats"
+                right={
+                    !isLoading && integration ? (
                         <div className="flex items-center gap-2">
                             <button
                                 onClick={() => syncMutation.mutate()}
@@ -235,9 +223,9 @@ const GithubIntegrationPage: React.FC = () => {
                                 Disconnect
                             </button>
                         </div>
-                    )}
-                </div>
-            </div>
+                    ) : undefined
+                }
+            />
 
             {isLoading ? (
                 <div className="flex justify-center py-20">

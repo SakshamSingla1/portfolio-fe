@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { useColors } from "../../../../utils/types";
 import { useTheme } from "../../../../contexts/ThemeContext";
 import { useGlassSurface } from "./dashboardMotion";
+import { useIsMobile } from "../../../../hooks/useIsMobile";
 
 /* ─── Shared surface language ────────────────────────────────────────────
  * Matches the rest of the portal (see ListingShell.template.tsx's card):
@@ -61,7 +62,19 @@ export const AmbientAurora: React.FC<{ className?: string; accent?: string }> = 
  * sweeping light streak); a calm admin dashboard doesn't need a looping
  * animation on every card, all the time, whether or not anything changed. */
 export const ShimmerTopline: React.FC<{ color: string; color2?: string }> = ({ color, color2 }) => (
-  <div style={{ height: 3, background: `linear-gradient(90deg, ${color} 0%, ${color2 ?? `${color}28`} 100%)` }} />
+  // Draws itself in from the left once on mount (never loops).
+  <motion.div
+    initial={{ scaleX: 0 }}
+    animate={{ scaleX: 1 }}
+    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+    style={{
+      height: 3,
+      transformOrigin: "left center",
+      position: "relative",
+      zIndex: 1,
+      background: `linear-gradient(90deg, ${color} 0%, ${color2 ?? `${color}28`} 100%)`,
+    }}
+  />
 );
 
 interface CardProps {
@@ -127,38 +140,51 @@ interface PageHeaderBannerProps {
   right?: React.ReactNode;
 }
 
-/** Shared banner used by Analytics (and available to any other top-level page)
- * so every section header in the admin shares one visual language: icon chip +
- * title + subtitle + gradient accent topline, instead of each page hand-rolling
- * its own variant. */
+/** Shared page header used by Analytics, Settings, Profile, GitHub, Guestbook and
+ * Templates, so every top-level page opens with the same tile as the list screens
+ * (ListingShell) and forms (FormShell): accent topline, large icon tile, title,
+ * subtitle, and optional actions on the right (stacked below on phones). */
 export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({ icon, title, subtitle, right }) => {
   const colors = useColors();
+  const isMobile = useIsMobile();
+  const accent = colors.primary600;
 
   return (
     <Card hero className="mb-4">
-      <div className="flex items-center gap-3 justify-between">
-        <div className="flex items-center gap-3 min-w-0">
-          <div
-            className="flex items-center justify-center rounded-xl shrink-0"
-            style={{ width: 38, height: 38, background: `${colors.primary500}12`, color: colors.primary600 }}
+      <TileDecor accent={accent} />
+      <div className={`relative z-[1] flex gap-4 justify-between ${isMobile ? "flex-col items-stretch" : "items-center"}`}>
+        <div className="flex items-center gap-4 min-w-0">
+          <motion.div
+            className="flex items-center justify-center rounded-2xl shrink-0"
+            initial={{ scale: 0.7, opacity: 0, rotate: -8 }}
+            animate={{ scale: 1, opacity: 1, rotate: 0 }}
+            transition={{ type: "spring", stiffness: 380, damping: 20, delay: 0.1 }}
+            style={{
+              width: isMobile ? 44 : 56,
+              height: isMobile ? 44 : 56,
+              background: `linear-gradient(135deg, ${accent}1f 0%, ${accent}0a 100%)`,
+              border: `1.5px solid ${accent}25`,
+              color: accent,
+              fontSize: isMobile ? 18 : 22,
+            }}
           >
             {icon}
-          </div>
+          </motion.div>
           <div className="min-w-0">
             <h1
-              className="font-black tracking-tight truncate"
-              style={{ fontSize: 20, color: colors.neutral900, letterSpacing: "-0.025em", margin: 0 }}
+              className="font-black tracking-tight"
+              style={{ fontSize: isMobile ? 18 : 26, lineHeight: 1.15, color: colors.neutral900, letterSpacing: "-0.025em", margin: 0 }}
             >
               {title}
             </h1>
             {subtitle && (
-              <p className="text-xs mt-0.5 truncate" style={{ color: colors.neutral400 }}>
+              <p className="text-xs sm:text-sm mt-1 mb-0" style={{ color: colors.neutral500 }}>
                 {subtitle}
               </p>
             )}
           </div>
         </div>
-        {right && <div className="shrink-0">{right}</div>}
+        {right && <div className={isMobile ? "" : "shrink-0"}>{right}</div>}
       </div>
     </Card>
   );
@@ -211,3 +237,22 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ icon, title, subtitle, a
     </motion.div>
   );
 };
+
+/** Decorative dot-grid in the corner of header tiles: a soft texture that
+ * fades out toward the content (masked), tinted with the page accent. Purely
+ * visual, static, and ignored by pointer events and screen readers. */
+export const TileDecor: React.FC<{ accent: string; side?: "right" | "left" }> = ({ accent, side = "right" }) => (
+  <div
+    aria-hidden
+    className="absolute inset-y-0 pointer-events-none"
+    style={{
+      [side]: 0,
+      width: "42%",
+      backgroundImage: `radial-gradient(${accent}2e 1px, transparent 1.2px)`,
+      backgroundSize: "14px 14px",
+      WebkitMaskImage: `linear-gradient(to ${side === "right" ? "left" : "right"}, black 0%, transparent 85%)`,
+      maskImage: `linear-gradient(to ${side === "right" ? "left" : "right"}, black 0%, transparent 85%)`,
+      zIndex: 0,
+    }}
+  />
+);

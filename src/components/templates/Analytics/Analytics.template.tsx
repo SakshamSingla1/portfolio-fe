@@ -1,8 +1,7 @@
 import React from "react";
 import { FiBarChart2 } from "react-icons/fi";
-import { useColors } from "../../../utils/types";
 import { useIsMobile } from "../../../hooks/useIsMobile";
-import { SkeletonBlock } from "../Dashboard/shared/DashboardUI";
+import { SkeletonBlock, PageHeaderBanner } from "../Dashboard/shared/DashboardUI";
 import Tabs, { type ITabsSchema } from "../../atoms/Tabs/Tabs";
 import type { IAnalyticsOverview, IAnalyticsRangeKey } from "../../../services/useDashboardService";
 import RangeControl from "./RangeControl";
@@ -29,7 +28,6 @@ interface AnalyticsTemplateProps {
 const AnalyticsTemplate: React.FC<AnalyticsTemplateProps> = ({
   overview, isLoading, rangeValue, onRangeChange, activeTab, onTabChange,
 }) => {
-  const colors = useColors();
   const isMobile = useIsMobile();
 
   const showSkeleton = isLoading || !overview;
@@ -83,34 +81,17 @@ const AnalyticsTemplate: React.FC<AnalyticsTemplateProps> = ({
 
   return (
     <div style={{ padding: isMobile ? "12px 10px 24px" : "16px 16px 24px" }}>
-      <div
-        className={`flex items-center justify-between gap-3 mb-4 ${isMobile ? "flex-col items-stretch" : ""}`}
-      >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div
-            className="flex items-center justify-center rounded-xl shrink-0"
-            style={{ width: 36, height: 36, background: `${colors.primary500}12`, color: colors.primary600 }}
-          >
-            <FiBarChart2 size={16} />
+      <PageHeaderBanner
+        icon={<FiBarChart2 size={20} />}
+        title="Analytics"
+        subtitle="Portfolio views, visitor trends, and device breakdown"
+        right={
+          <div className={`flex items-center gap-2 ${isMobile ? "justify-between" : ""}`}>
+            <RangeControl value={rangeValue} onChange={onRangeChange} />
+            <ExportMenu recentViews={overview?.recentViews ?? []} rangeLabel={overview?.range.label ?? "export"} />
           </div>
-          <div className="min-w-0">
-            <h1
-              className="font-black tracking-tight truncate"
-              style={{ fontSize: 19, color: colors.neutral900, letterSpacing: "-0.02em", margin: 0 }}
-            >
-              Analytics
-            </h1>
-            <p className="text-xs truncate" style={{ color: colors.neutral400 }}>
-              Portfolio views, visitor trends, and device breakdown
-            </p>
-          </div>
-        </div>
-
-        <div className={`flex items-center gap-2 ${isMobile ? "justify-between" : "shrink-0"}`}>
-          <RangeControl value={rangeValue} onChange={onRangeChange} />
-          <ExportMenu recentViews={overview?.recentViews ?? []} rangeLabel={overview?.range.label ?? "export"} />
-        </div>
-      </div>
+        }
+      />
 
       <Tabs schema={schema} value={activeTab} setValue={onTabChange} />
     </div>

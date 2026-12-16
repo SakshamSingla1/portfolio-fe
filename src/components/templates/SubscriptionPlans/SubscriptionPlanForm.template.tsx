@@ -16,6 +16,7 @@ import { ADMIN_ROUTES, MODE } from '../../../utils/constant';
 import { enumToNormalKey, makeRoute } from '../../../utils/helper';
 import FormShell from '../Shared/FormShell.template';
 import { useSnackbar } from '../../../hooks/useSnackBar';
+import { FormSection, FormActions } from "../Shared/FormSection.template";
 
 interface SubscriptionPlanFormTemplateProps {
     planDetails?: SubscriptionPlanResponseDTO | null;
@@ -102,11 +103,7 @@ const SubscriptionPlanFormTemplate: React.FC<SubscriptionPlanFormTemplateProps> 
         <FormShell title={title} subtitle={subtitle} breadcrumb="Subscription Plans" onBack={() => navigate(-1)} onSubmit={mode !== MODE.VIEW ? () => formik.handleSubmit() : undefined}>
             <div className="px-3 py-4 sm:p-6">
                 <div className="space-y-6 sm:space-y-8">
-                    <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm border" style={{ backgroundColor: colors.neutral50, borderColor: colors.neutral300 }}>
-                        <h3 className="text-lg font-semibold mb-4 flex items-center" style={{ color: colors.neutral900 }}>
-                            <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.primary500 }} />
-                            Plan Details
-                        </h3>
+                    <FormSection title="Plan Details" accent={colors.primary500}>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <TextField
@@ -147,13 +144,9 @@ const SubscriptionPlanFormTemplate: React.FC<SubscriptionPlanFormTemplateProps> 
                                 helperText={formik.touched.sortOrder && formik.errors.sortOrder ? formik.errors.sortOrder : ''}
                             />
                         </div>
-                    </div>
+                    </FormSection>
 
-                    <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm border" style={{ backgroundColor: colors.neutral50, borderColor: colors.neutral300 }}>
-                        <h3 className="text-lg font-semibold mb-4 flex items-center" style={{ color: colors.neutral900 }}>
-                            <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.success500 }} />
-                            Pricing
-                        </h3>
+                    <FormSection title="Pricing" accent={colors.success500}>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <TextField
                                 label="Monthly Price"
@@ -201,13 +194,9 @@ const SubscriptionPlanFormTemplate: React.FC<SubscriptionPlanFormTemplateProps> 
                                 </span>
                             </label>
                         </div>
-                    </div>
+                    </FormSection>
 
-                    <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm border" style={{ backgroundColor: colors.neutral50, borderColor: colors.neutral300 }}>
-                        <h3 className="text-lg font-semibold mb-4 flex items-center" style={{ color: colors.neutral900 }}>
-                            <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.warning500 }} />
-                            Plan Status
-                        </h3>
+                    <FormSection title="Plan Status" accent={colors.warning500}>
                         <CustomRadioGroup
                             name="status"
                             label=""
@@ -216,13 +205,9 @@ const SubscriptionPlanFormTemplate: React.FC<SubscriptionPlanFormTemplateProps> 
                             onChange={formik.handleChange}
                             disabled={mode === MODE.VIEW}
                         />
-                    </div>
+                    </FormSection>
 
-                    <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm border" style={{ backgroundColor: colors.neutral50, borderColor: colors.neutral300 }}>
-                        <h3 className="text-lg font-semibold mb-4 flex items-center" style={{ color: colors.neutral900 }}>
-                            <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.primary500 }} />
-                            Included Modules
-                        </h3>
+                    <FormSection title="Included Modules" accent={colors.primary500}>
                         <p className="text-sm mb-4" style={{ color: colors.neutral500 }}>
                             A module left unchecked here is only hidden for profiles on this plan — it still respects
                             that profile's role permissions. A module unchecked across every plan is treated as a
@@ -255,9 +240,9 @@ const SubscriptionPlanFormTemplate: React.FC<SubscriptionPlanFormTemplateProps> 
                                 );
                             })}
                         </div>
-                    </div>
+                    </FormSection>
 
-                    <div className="flex justify-between gap-3 pt-4">
+                    <FormActions>
                         <Button
                             label="Cancel"
                             variant="tertiaryContained"
@@ -271,7 +256,7 @@ const SubscriptionPlanFormTemplate: React.FC<SubscriptionPlanFormTemplateProps> 
                                 disabled={formik.isSubmitting}
                             />
                         )}
-                    </div>
+                    </FormActions>
                 </div>
             </div>
         </FormShell>

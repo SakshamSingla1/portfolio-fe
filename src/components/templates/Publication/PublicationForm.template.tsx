@@ -11,6 +11,7 @@ import { type Publication, type PublicationRequest } from "../../../services/use
 import CustomRadioGroup from "../../molecules/CustomRadioGroup/CustomRadioGroup";
 import { useColors } from "../../../utils/types";
 import FormShell from "../Shared/FormShell.template";
+import { FormSection, FormActions } from "../Shared/FormSection.template";
 
 const PUBLICATION_TYPES = [
     { label: "Paper", value: "PAPER" },
@@ -62,15 +63,6 @@ const PublicationFormTemplate = ({
         },
     });
 
-    const cardStyle: React.CSSProperties = {
-        background: colors.neutral0,
-        border: `1.5px solid ${colors.neutral300}`,
-    };
-
-    const sectionTitleStyle: React.CSSProperties = {
-        color: colors.neutral800,
-    };
-
     return (
         <FormShell
             title={mode === MODE.ADD ? "Add Publication" : mode === MODE.EDIT ? "Edit Publication" : "Publication Details"}
@@ -79,11 +71,7 @@ const PublicationFormTemplate = ({
             onSubmit={mode !== MODE.VIEW ? () => formik.handleSubmit() : undefined}
         >
             <div className="px-3 py-4 sm:p-6 space-y-6 sm:space-y-8">
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.primary500 }} />
-                        Basic Information
-                    </h3>
+                <FormSection title="Basic Information" accent={colors.primary500}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <TextField
                             label="Title"
@@ -112,13 +100,9 @@ const PublicationFormTemplate = ({
                             disabled={mode === MODE.VIEW}
                         />
                     </div>
-                </div>
+                </FormSection>
 
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.secondary500 }} />
-                        Publication Type
-                    </h3>
+                <FormSection title="Publication Type" accent={colors.secondary500}>
                     <CustomRadioGroup
                         name="type"
                         label=""
@@ -130,13 +114,9 @@ const PublicationFormTemplate = ({
                     {formik.touched.type && formik.errors.type && (
                         <p style={{ color: colors.error400, fontSize: "12px", marginTop: "4px" }}>{formik.errors.type}</p>
                     )}
-                </div>
+                </FormSection>
 
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.success500 }} />
-                        Details
-                    </h3>
+                <FormSection title="Details" accent={colors.success500}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <DatePicker
                             label="Published Date"
@@ -171,9 +151,9 @@ const PublicationFormTemplate = ({
                             disabled={mode === MODE.VIEW}
                         />
                     </div>
-                </div>
+                </FormSection>
 
-                <div className="flex justify-between gap-3">
+                <FormActions>
                     <Button
                         label="Cancel"
                         variant="tertiaryContained"
@@ -187,7 +167,7 @@ const PublicationFormTemplate = ({
                             disabled={formik.isSubmitting}
                         />
                     )}
-                </div>
+                </FormActions>
             </div>
         </FormShell>
     );
