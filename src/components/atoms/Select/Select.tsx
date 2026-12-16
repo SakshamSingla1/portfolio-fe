@@ -61,7 +61,7 @@ const Select: React.FC<SelectProps> = ({
   return (
     <div className="flex flex-col gap-1.5 w-full">
       {label && (
-        <label className="text-gray-700 text-sm font-semibold ml-2 select-none tracking-tight">
+        <label className="text-[13px] font-semibold ml-0.5 select-none tracking-tight text-[var(--color-neutral-700)]">
           {label}
         </label>
       )}
@@ -77,14 +77,16 @@ const Select: React.FC<SelectProps> = ({
         onClose={() => setOpen(false)}
         onChange={(e) => onChange?.(e.target.value as string | number)}
         className={twMerge(
-          "w-full text-base border border-gray-300 hover:border-blue-400 hover:shadow-sm focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100/60 focus-within:shadow-[0_4px_16px_rgba(59,130,246,0.08)] !rounded-2xl transition-all duration-300 bg-white text-gray-900",
-          error && "border-red-400 bg-red-50/30 focus-within:border-red-500 focus-within:ring-red-100/60 focus-within:shadow-[0_4px_16px_rgba(239,68,68,0.08)]",
-          disabled && "bg-gray-50 border-gray-200 cursor-not-allowed opacity-60 hover:shadow-none hover:border-gray-200",
+          "w-full text-[15px] border border-[var(--color-neutral-300)] bg-[var(--color-neutral-0)] text-[var(--color-neutral-900)] hover:border-[var(--color-neutral-400)] focus-within:border-[var(--color-primary-500)] focus-within:ring-[3px] focus-within:ring-[var(--color-primary-500)]/15 !rounded-xl transition-[border-color,box-shadow] duration-150 ease-out",
+          error && "border-[var(--color-error-400)] focus-within:border-[var(--color-error-500)] focus-within:ring-[var(--color-error-500)]/15",
+          disabled && "bg-[var(--color-neutral-50)] border-[var(--color-neutral-200)] cursor-default hover:border-[var(--color-neutral-200)]",
           className
         )}
         sx={{
           "& .MuiSelect-select": {
-            padding: "13px 16px",
+            padding: "12px 14px",
+            minHeight: "unset",
+            lineHeight: 1.45,
             display: "flex",
             alignItems: "center",
             color: "var(--color-neutral-900)",

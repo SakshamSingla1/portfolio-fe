@@ -7,11 +7,17 @@ import { useAuthenticatedUser } from "../../../hooks/useAuthenticatedUser";
 import { useTheme } from "../../../contexts/ThemeContext";
 import { enumToNormalKey } from "../../../utils/helper";
 import { getIconForNavItem } from "../../../utils/navIcons";
+import { useAi } from "../../../hooks/useAi";
+import { useAiService } from "../../../services/useAiService";
+import { HTTP_STATUS } from "../../../utils/types";
+import AiSpark from "../../atoms/AiSpark/AiSpark";
 
 interface CommandItem {
     id: string;
     label: string;
-    section: "Pages" | "Actions";
+    section: "Pages" | "Actions" | "AI";
+    /** Keeps the palette open after selecting (the AI item closes itself when done). */
+    keepOpen?: boolean;
     icon: React.ReactElement;
     onSelect: () => void;
 }
@@ -26,11 +32,31 @@ const CommandPalette: React.FC = () => {
     const [query, setQuery] = useState("");
     const [activeIndex, setActiveIndex] = useState(0);
     const inputRef = useRef<HTMLInputElement>(null);
+    const { enabled: aiEnabled, openCopilot } = useAi();
+    const ai = useAiService();
+    const [aiBusy, setAiBusy] = useState(false);
 
     const close = () => {
         setIsOpen(false);
         setQuery("");
         setActiveIndex(0);
+        setAiBusy(false);
+    };
+
+    /** "Ask AI": the backend decides whether this is a place to go (navigate
+     * there) or a request for the copilot (open it with the text). */
+    const askAi = async (text: string) => {
+        setAiBusy(true);
+        try {
+            const res = await ai.command(text);
+            const result = res?.status === HTTP_STATUS.OK ? res.data.data : null;
+            close();
+            if (result?.action === "NAVIGATE" && result.route) navigate(result.route);
+            else openCopilot(text);
+        } catch {
+            close();
+            openCopilot(text);
+        }
     };
 
     useEffect(() => {
@@ -98,15 +124,28 @@ const CommandPalette: React.FC = () => {
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase();
         if (!q) return items;
-        return items.filter((item) => item.label.toLowerCase().includes(q));
-    }, [items, query]);
+        const matches = items.filter((item) => item.label.toLowerCase().includes(q));
+        if (!aiEnabled || q.length < 3) return matches;
+        // Natural-language fallback: first when nothing matches, last otherwise
+        // (so Enter on an exact page match still behaves as before).
+        const askItem: CommandItem = {
+            id: "ask-ai",
+            label: `Ask AI: "${query.trim()}"`,
+            section: "AI",
+            icon: <AiSpark size={15} />,
+            keepOpen: true,
+            onSelect: () => askAi(query.trim()),
+        };
+        return matches.length === 0 ? [askItem] : [...matches, askItem];
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [items, query, aiEnabled]);
 
     useEffect(() => { setActiveIndex(0); }, [query]);
 
     const runItem = (item: CommandItem | undefined) => {
-        if (!item) return;
+        if (!item || aiBusy) return;
         item.onSelect();
-        close();
+        if (!item.keepOpen) close();
     };
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -156,7 +195,7 @@ const CommandPalette: React.FC = () => {
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
                                 onKeyDown={handleKeyDown}
-                                placeholder="Jump to a page or run a command…"
+                                placeholder={aiEnabled ? "Jump to a page, or ask AI anything…" : "Jump to a page or run a command…"}
                                 className="flex-1 bg-transparent outline-none text-sm"
                                 style={{ color: colors.neutral800 }}
                             />
@@ -169,12 +208,18 @@ const CommandPalette: React.FC = () => {
                         </div>
 
                         <div className="overflow-y-auto py-2" style={{ flex: 1 }}>
-                            {filtered.length === 0 && (
+                            {aiBusy && (
+                                <div className="flex items-center gap-2.5 px-4 py-3">
+                                    <AiSpark size={16} thinking />
+                                    <span className="ai-shimmer-text text-sm font-medium">Working out where that is…</span>
+                                </div>
+                            )}
+                            {!aiBusy && filtered.length === 0 && (
                                 <div className="px-4 py-8 text-center text-sm" style={{ color: colors.neutral400 }}>
                                     No matches for &quot;{query}&quot;
                                 </div>
                             )}
-                            {filtered.map((item, idx) => {
+                            {!aiBusy && filtered.map((item, idx) => {
                                 const showHeader = item.section !== renderedSection;
                                 renderedSection = item.section;
                                 const active = idx === activeIndex;
@@ -224,6 +269,9 @@ const CommandPalette: React.FC = () => {
                         >
                             <span className="flex items-center gap-1"><FiArrowUp size={11} /><FiArrowDown size={11} /> navigate</span>
                             <span className="flex items-center gap-1"><FiCornerDownLeft size={11} /> select</span>
+                            {aiEnabled && (
+                                <span className="flex items-center gap-1 ml-auto"><AiSpark size={11} /> type a request to ask AI</span>
+                            )}
                         </div>
                     </motion.div>
                 </div>

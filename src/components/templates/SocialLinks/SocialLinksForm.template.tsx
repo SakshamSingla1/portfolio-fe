@@ -12,6 +12,7 @@ import { type SocialLink, type SocialLinkResponse } from '../../../services/useS
 import AutoCompleteInput from '../../atoms/AutoCompleteInput/AutoCompleteInput';
 import { SocialLinkPlatformOptions } from '../../../utils/constant';
 import FormShell from '../Shared/FormShell.template';
+import { FormSection, FormActions } from "../Shared/FormSection.template";
 
 interface SocialLinksFormTemplateProps {
     onSubmit: (values: SocialLink) => void;
@@ -46,9 +47,6 @@ const SocialLinksFormTemplate: React.FC<SocialLinksFormTemplateProps> = ({
         onSubmit,
     });
 
-    const cardStyle: React.CSSProperties = { background: colors.neutral0, border: `1.5px solid ${colors.neutral300}` };
-    const sectionTitleStyle: React.CSSProperties = { color: colors.neutral800 };
-
     return (
         <FormShell
             title={mode === MODE.ADD ? 'Add Social Link' : mode === MODE.EDIT ? 'Edit Social Link' : 'Social Link Details'}
@@ -58,11 +56,7 @@ const SocialLinksFormTemplate: React.FC<SocialLinksFormTemplateProps> = ({
             onSubmit={mode !== MODE.VIEW ? () => formik.handleSubmit() : undefined}
         >
             <div className="px-3 py-4 sm:p-6 space-y-6 sm:space-y-8">
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.primary500 }} />
-                        Social Link Details
-                    </h3>
+                <FormSection title="Social Link Details" accent={colors.primary500}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <AutoCompleteInput
                             label="Platform"
@@ -98,12 +92,8 @@ const SocialLinksFormTemplate: React.FC<SocialLinksFormTemplateProps> = ({
                             helperText={formik.touched.order && formik.errors.order ? String(formik.errors.order) : ""}
                         />
                     </div>
-                </div>
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.success500 }} />
-                        Social Link Status
-                    </h3>
+                </FormSection>
+                <FormSection title="Social Link Status" accent={colors.success500}>
                     <CustomRadioGroup
                         name="status"
                         label=""
@@ -112,8 +102,8 @@ const SocialLinksFormTemplate: React.FC<SocialLinksFormTemplateProps> = ({
                         onChange={formik.handleChange}
                         disabled={mode === MODE.VIEW}
                     />
-                </div>
-                <div className="flex justify-between gap-3">
+                </FormSection>
+                <FormActions>
                     <Button label="Cancel" variant="tertiaryContained" onClick={() => navigate(makeRoute(ADMIN_ROUTES.SOCIAL_LINKS, {}))} />
                     {mode !== MODE.VIEW && (
                         <Button
@@ -123,7 +113,7 @@ const SocialLinksFormTemplate: React.FC<SocialLinksFormTemplateProps> = ({
                             disabled={formik.isSubmitting}
                         />
                     )}
-                </div>
+                </FormActions>
             </div>
         </FormShell>
     );

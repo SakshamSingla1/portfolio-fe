@@ -12,6 +12,7 @@ import type { PortfolioTemplateOption } from "../../../utils/portfolioTemplates"
 import {
   ClassicTemplatePreview, ModernTemplatePreview, MinimalTemplatePreview,
   BoldTemplatePreview, TerminalTemplatePreview, ElegantTemplatePreview, CreativeTemplatePreview,
+  BentoTemplatePreview, NoirTemplatePreview,
 } from "./TemplatePreviews";
 
 const PREVIEWS: Record<PortfolioTemplateOption["key"], React.FC> = {
@@ -22,6 +23,8 @@ const PREVIEWS: Record<PortfolioTemplateOption["key"], React.FC> = {
   TERMINAL: TerminalTemplatePreview,
   ELEGANT: ElegantTemplatePreview,
   CREATIVE: CreativeTemplatePreview,
+  BENTO: BentoTemplatePreview,
+  NOIR: NoirTemplatePreview,
 };
 
 interface TemplateCardProps {

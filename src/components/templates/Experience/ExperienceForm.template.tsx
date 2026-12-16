@@ -17,6 +17,7 @@ import RichTextEditor from "../../molecules/RichTextEditor/RichTextEditor";
 import { useColors } from "../../../utils/types";
 import FormShell from "../Shared/FormShell.template";
 import { employmentStatusOptions } from "./ExperienceForm.constants";
+import { FormSection, FormActions } from "../Shared/FormSection.template";
 
 const validationSchema = Yup.object().shape({
     companyName: Yup.string()
@@ -137,15 +138,6 @@ const ExperienceFormTemplate: React.FC<ExperienceFormProps> = ({ onSubmit, mode,
         if (experience?.skills) setSelectedSkillObjects(experience.skills);
     }, [experience?.skills]);
 
-    const cardStyle: React.CSSProperties = {
-        background: colors.neutral0,
-        border: `1.5px solid ${colors.neutral300}`,
-    };
-
-    const sectionTitleStyle: React.CSSProperties = {
-        color: colors.neutral800,
-    };
-
     return (
         <FormShell
             title={mode === MODE.ADD ? "Add New Experience" : mode === MODE.EDIT ? "Edit Experience" : "Experience Details"}
@@ -154,11 +146,7 @@ const ExperienceFormTemplate: React.FC<ExperienceFormProps> = ({ onSubmit, mode,
             onSubmit={mode !== MODE.VIEW ? () => formik.handleSubmit() : undefined}
         >
             <div className="px-3 py-4 sm:p-6 space-y-6 sm:space-y-8">
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold mb-4 flex items-center" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.primary500 }} />
-                        Basic Information
-                    </h3>
+                <FormSection title="Basic Information" accent={colors.primary500}>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <TextField
                             label="Company Name"
@@ -202,12 +190,8 @@ const ExperienceFormTemplate: React.FC<ExperienceFormProps> = ({ onSubmit, mode,
                             helperText={Boolean(formik.touched.location && formik.errors.location) ? formik.errors.location : ""}
                         />
                     </div>
-                </div>
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold mb-4 flex items-center" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.success500 }} />
-                        Technologies Used
-                    </h3>
+                </FormSection>
+                <FormSection title="Technologies Used" accent={colors.success500}>
                     <div className="space-y-4">
                         <AutoCompleteInput
                             label="Search and Add Technologies"
@@ -247,12 +231,8 @@ const ExperienceFormTemplate: React.FC<ExperienceFormProps> = ({ onSubmit, mode,
                             </div>
                         )}
                     </div>
-                </div>
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold mb-4 flex items-center" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.secondary500 }} />
-                        Employment Timeline
-                    </h3>
+                </FormSection>
+                <FormSection title="Employment Timeline" accent={colors.secondary500}>
                     <div className="space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <DatePicker
@@ -291,13 +271,9 @@ const ExperienceFormTemplate: React.FC<ExperienceFormProps> = ({ onSubmit, mode,
                             />
                         </div>
                     </div>
-                </div>
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
+                </FormSection>
+                <FormSection title="Job Description" accent={colors.warning500}>
                     <div className="mt-1">
-                        <h3 className="text-lg font-semibold mb-4 flex items-center" style={sectionTitleStyle}>
-                            <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.warning500 }} />
-                            Job Description
-                        </h3>
                         <RichTextEditor
                             value={formik.values.description}
                             onChange={handleDescriptionChange}
@@ -309,8 +285,8 @@ const ExperienceFormTemplate: React.FC<ExperienceFormProps> = ({ onSubmit, mode,
                             </div>
                         )}
                     </div>
-                </div>
-                <div className="flex justify-between gap-3">
+                </FormSection>
+                <FormActions>
                     <Button
                         label="Cancel"
                         variant="tertiaryContained"
@@ -324,7 +300,7 @@ const ExperienceFormTemplate: React.FC<ExperienceFormProps> = ({ onSubmit, mode,
                             disabled={formik.isSubmitting}
                         />
                     )}
-                </div>
+                </FormActions>
             </div>
         </FormShell>
     );

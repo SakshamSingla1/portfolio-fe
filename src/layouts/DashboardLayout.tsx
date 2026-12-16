@@ -14,6 +14,9 @@ import { getBreadcrumbsFromUrl, getOptimizedImageUrl } from "../utils/helper";
 import NotificationBell from "../components/molecules/NotificationBell/NotificationBell";
 import SearchPanel from "../components/molecules/SearchPanel/SearchPanel";
 import CommandPalette from "../components/molecules/CommandPalette/CommandPalette";
+import AiCopilot from "../components/organisms/AiCopilot/AiCopilot";
+import AiSpark from "../components/atoms/AiSpark/AiSpark";
+import { AiProvider } from "../contexts/AiProvider";
 
 const useStyles = createUseStyles({
   layoutWrapper: (c: any) => ({
@@ -367,196 +370,222 @@ const DashboardLayout: React.FC = () => {
   }, [isDropdownOpen]);
 
   return (
-    <div className={classes.layoutWrapper}>
-      <div className={classes.ambientGlow}>
-        <div ref={glow1Ref} className={classes.glow1} />
-        <div ref={glow2Ref} className={classes.glow2} />
-      </div>
+    <AiProvider>
+      <div className={classes.layoutWrapper}>
+        <div className={classes.ambientGlow}>
+          <div ref={glow1Ref} className={classes.glow1} />
+          <div ref={glow2Ref} className={classes.glow2} />
+        </div>
 
-      <AnimatePresence>
-        {isMobile && isSidebarOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setIsSidebarOpen(false)}
-            style={{
-              position: "fixed",
-              inset: 0,
-              background: "rgba(0,0,0,0.3)",
-              backdropFilter: "blur(2px)",
-              zIndex: 150,
-            }}
-          />
-        )}
-      </AnimatePresence>
+        <AnimatePresence>
+          {isMobile && isSidebarOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsSidebarOpen(false)}
+              style={{
+                position: "fixed",
+                inset: 0,
+                background: "rgba(0,0,0,0.3)",
+                backdropFilter: "blur(2px)",
+                zIndex: 150,
+              }}
+            />
+          )}
+        </AnimatePresence>
 
-      <div className={classes.sidebarWrapper}>
-        <Sidebar collapsed={false} />
-      </div>
+        <div className={classes.sidebarWrapper}>
+          <Sidebar collapsed={false} />
+        </div>
 
-      <div className={classes.contentWrapper}>
-        <header className={classes.header}>
-          <div className={classes.headerLeft}>
-            {isMobile && (
-              <button
-                className={classes.iconButton}
-                onClick={() => setIsSidebarOpen(true)}
-                style={{ marginRight: 8 }}
-                title="Open Menu"
-              >
-                <FiMenu size={20} />
-              </button>
-            )}
-            <div className={classes.breadcrumbs}>
-              <FiLayout size={16} style={{ color: colors.primary500 }} />
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                {breadcrumbs.map((crumb, index) => {
-                  const isLast = index === breadcrumbs.length - 1;
-                  return (
-                    <React.Fragment key={crumb.path}>
-                      {index > 0 && <span style={{ opacity: 0.3 }}>/</span>}
-                      <span
-                        className={`${classes.breadcrumbItem} ${isLast ? 'active' : ''}`}
-                        onClick={() => !isLast && navigate(crumb.path)}
-                      >
-                        {crumb.label}
-                      </span>
-                    </React.Fragment>
-                  );
-                })}
+        <div className={classes.contentWrapper}>
+          <header className={classes.header}>
+            <div className={classes.headerLeft}>
+              {isMobile && (
+                <button
+                  className={classes.iconButton}
+                  onClick={() => setIsSidebarOpen(true)}
+                  style={{ marginRight: 8 }}
+                  title="Open Menu"
+                >
+                  <FiMenu size={20} />
+                </button>
+              )}
+              <div className={classes.breadcrumbs}>
+                <FiLayout size={16} style={{ color: colors.primary500 }} />
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  {breadcrumbs.map((crumb, index) => {
+                    const isLast = index === breadcrumbs.length - 1;
+                    return (
+                      <React.Fragment key={crumb.path}>
+                        {index > 0 && <span style={{ opacity: 0.3 }}>/</span>}
+                        <span
+                          className={`${classes.breadcrumbItem} ${isLast ? 'active' : ''}`}
+                          onClick={() => !isLast && navigate(crumb.path)}
+                        >
+                          {crumb.label}
+                        </span>
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
               </div>
+
             </div>
 
-          </div>
-
-          <div className={classes.headerRight}>
-            {!isMobile && (
-              <button
-                onClick={() => window.dispatchEvent(new Event("open-command-palette"))}
-                title="Command palette"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-colors"
-                style={{ border: `1px solid ${colors.neutral200}`, background: "transparent", color: colors.neutral400, cursor: "pointer" }}
+            <div className={classes.headerRight}>
+              <motion.button
+                onClick={() => window.dispatchEvent(new CustomEvent("open-ai-copilot"))}
+                title="AI Copilot (Ctrl+J)"
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.96 }}
+                className="flex items-center gap-1.5 rounded-xl font-semibold"
+                style={{
+                  padding: isMobile ? "6px" : "7px 12px",
+                  fontSize: 12.5,
+                  color: colors.primary700,
+                  background: `linear-gradient(135deg, ${colors.primary500}16, ${(colors.secondary500 ?? colors.primary500)}16)`,
+                  border: `1px solid ${colors.primary500}35`,
+                  cursor: "pointer",
+                }}
               >
-                <span className="text-xs">Jump to…</span>
-                <kbd
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                  style={{ background: colors.neutral100, color: colors.neutral500 }}
+                <AiSpark size={isMobile ? 16 : 15} />
+                {!isMobile && <span>Copilot</span>}
+                {!isMobile && (
+                  <kbd className="text-[10px] font-bold px-1.5 py-0.5 rounded ml-0.5" style={{ background: `${colors.primary500}14`, color: colors.primary600 }}>
+                    ⌘J
+                  </kbd>
+                )}
+              </motion.button>
+              {!isMobile && (
+                <button
+                  onClick={() => window.dispatchEvent(new Event("open-command-palette"))}
+                  title="Command palette"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-colors"
+                  style={{ border: `1px solid ${colors.neutral200}`, background: "transparent", color: colors.neutral400, cursor: "pointer" }}
                 >
-                  ⌘K
-                </kbd>
+                  <span className="text-xs">Jump to…</span>
+                  <kbd
+                    className="text-[10px] font-bold px-1.5 py-0.5 rounded"
+                    style={{ background: colors.neutral100, color: colors.neutral500 }}
+                  >
+                    ⌘K
+                  </kbd>
+                </button>
+              )}
+              <button className={classes.iconButton} onClick={() => setIsSearchOpen(true)} title="Global Search">
+                <FiSearch size={20} />
               </button>
-            )}
-            <button className={classes.iconButton} onClick={() => setIsSearchOpen(true)} title="Global Search">
-              <FiSearch size={20} />
-            </button>
 
-            <button className={classes.iconButton} onClick={toggleTheme} title="Toggle Theme">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={isDark ? "dark" : "light"}
-                  initial={{ opacity: 0, rotate: -90, scale: 0.5 }}
-                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                  exit={{ opacity: 0, rotate: 90, scale: 0.5 }}
-                  transition={{ duration: 0.2 }}
+              <button className={classes.iconButton} onClick={toggleTheme} title="Toggle Theme">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={isDark ? "dark" : "light"}
+                    initial={{ opacity: 0, rotate: -90, scale: 0.5 }}
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={{ opacity: 0, rotate: 90, scale: 0.5 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    {isDark ? <FiSun size={20} /> : <FiMoon size={20} />}
+                  </motion.div>
+                </AnimatePresence>
+              </button>
+
+              <NotificationBell />
+
+              <div style={{ position: "relative" }} ref={dropdownRef}>
+                <div
+                  className={classes.userDropdownTrigger}
+                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                 >
-                  {isDark ? <FiSun size={20} /> : <FiMoon size={20} />}
-                </motion.div>
-              </AnimatePresence>
-            </button>
-
-            <NotificationBell />
-
-            <div style={{ position: "relative" }} ref={dropdownRef}>
-              <div
-                className={classes.userDropdownTrigger}
-                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              >
-                <div className={classes.userAvatar}>
-                  {(user as any)?.profileImageUrl ? (
-                    <img
-                      src={getOptimizedImageUrl((user as any).profileImageUrl, { width: 80, height: 80 })}
-                      alt=""
-                      width={34}
-                      height={34}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    />
-                  ) : (
-                    <span>{user?.fullName?.split(" ").map((n: string) => n[0]).join("") || "U"}</span>
+                  <div className={classes.userAvatar}>
+                    {(user as any)?.profileImageUrl ? (
+                      <img
+                        src={getOptimizedImageUrl((user as any).profileImageUrl, { width: 80, height: 80 })}
+                        alt=""
+                        width={34}
+                        height={34}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                    ) : (
+                      <span>{user?.fullName?.split(" ").map((n: string) => n[0]).join("") || "U"}</span>
+                    )}
+                  </div>
+                  {!isMobile && (
+                    <>
+                      <span className={classes.userName}>{user?.fullName?.split(" ")[0]}</span>
+                    </>
                   )}
                 </div>
-                {!isMobile && (
-                  <>
-                    <span className={classes.userName}>{user?.fullName?.split(" ")[0]}</span>
-                  </>
-                )}
-              </div>
 
-              <AnimatePresence>
-                {isDropdownOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95, y: -10 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95, y: -10 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                    className={classes.dropdownMenu}
-                  >
-                    <div className={classes.dropdownHeader}>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: colors.neutral800 }}>{user?.fullName}</div>
-                      <div style={{ fontSize: 12, color: colors.neutral500 }}>{user?.email}</div>
-                    </div>
-
-                    <button className={classes.dropdownItem} onClick={() => navigate("/profile")}>
-                      <FiUser size={16} />
-                      My Profile
-                    </button>
-
-                    <button className={classes.dropdownItem} onClick={() => { window.location.href = "/settings"; }}>
-                      <FiSettings size={16} />
-                      Dashboard Settings
-                    </button>
-
-                    <div style={{ padding: "0 8px", margin: "4px 0" }}>
-                      <div style={{ height: 1, background: `${colors.neutral200}40`, width: "100%" }} />
-                    </div>
-
-                    <button
-                      className={classes.dropdownItem}
-                      onClick={handleLogout}
-                      style={{ color: colors.error600 }}
+                <AnimatePresence>
+                  {isDropdownOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.95, y: -10 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95, y: -10 }}
+                      transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                      className={classes.dropdownMenu}
                     >
-                      <FiLogOut size={16} />
-                      Sign out
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                      <div className={classes.dropdownHeader}>
+                        <div style={{ fontSize: 14, fontWeight: 700, color: colors.neutral800 }}>{user?.fullName}</div>
+                        <div style={{ fontSize: 12, color: colors.neutral500 }}>{user?.email}</div>
+                      </div>
+
+                      <button className={classes.dropdownItem} onClick={() => navigate("/profile")}>
+                        <FiUser size={16} />
+                        My Profile
+                      </button>
+
+                      <button className={classes.dropdownItem} onClick={() => { window.location.href = "/settings"; }}>
+                        <FiSettings size={16} />
+                        Dashboard Settings
+                      </button>
+
+                      <div style={{ padding: "0 8px", margin: "4px 0" }}>
+                        <div style={{ height: 1, background: `${colors.neutral200}40`, width: "100%" }} />
+                      </div>
+
+                      <button
+                        className={classes.dropdownItem}
+                        onClick={handleLogout}
+                        style={{ color: colors.error600 }}
+                      >
+                        <FiLogOut size={16} />
+                        Sign out
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
-          </div>
-        </header>
+          </header>
 
-        <main ref={mainContentRef} className={classes.mainContent}>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={location.pathname}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-              style={{ minHeight: "100%" }}
-            >
-              <Outlet />
-            </motion.div>
-          </AnimatePresence>
-        </main>
+          <main ref={mainContentRef} className={classes.mainContent}>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={location.pathname}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                style={{ minHeight: "100%" }}
+              >
+                <Outlet />
+              </motion.div>
+            </AnimatePresence>
+          </main>
+        </div>
+
+        <AnimatePresence>
+          {isSearchOpen && <SearchPanel onClose={() => setIsSearchOpen(false)} />}
+        </AnimatePresence>
+
+        <CommandPalette />
+        <AiCopilot />
       </div>
-
-      <AnimatePresence>
-        {isSearchOpen && <SearchPanel onClose={() => setIsSearchOpen(false)} />}
-      </AnimatePresence>
-
-      <CommandPalette />
-    </div>
+    </AiProvider>
   );
 };
 

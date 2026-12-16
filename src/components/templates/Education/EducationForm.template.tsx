@@ -12,6 +12,7 @@ import RichTextEditor from "../../molecules/RichTextEditor/RichTextEditor";
 import AutoCompleteInput from "../../atoms/AutoCompleteInput/AutoCompleteInput";
 import { useColors } from "../../../utils/types";
 import FormShell from "../Shared/FormShell.template";
+import { FormSection, FormActions } from "../Shared/FormSection.template";
 
 const validationSchema = Yup.object().shape({
     institution: Yup.string()
@@ -91,8 +92,6 @@ const EducationFormTemplate: React.FC<EducationFormProps> = ({ onSubmit, mode, e
         [setFieldValue]
     );
 
-    const cardShadow = "0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.03)";
-
     return (
         <FormShell
             title={mode === MODE.ADD ? "Add Education" : mode === MODE.EDIT ? "Edit Education" : "View Education"}
@@ -102,22 +101,7 @@ const EducationFormTemplate: React.FC<EducationFormProps> = ({ onSubmit, mode, e
             onSubmit={mode !== MODE.VIEW ? () => formik.handleSubmit() : undefined}
         >
             <div className="px-3 py-4 sm:p-6 space-y-6 sm:space-y-8">
-                <div
-                    className="p-4 sm:p-5"
-                    style={{
-                        background: colors.neutral50,
-                        borderRadius: "12px",
-                        border: "1px solid " + colors.neutral200,
-                        boxShadow: cardShadow,
-                    }}
-                >
-                    <h3
-                        className="text-lg font-semibold mb-4 flex items-center"
-                        style={{ color: colors.neutral900 }}
-                    >
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.primary500 }} />
-                        Basic Information
-                    </h3>
+                <FormSection title="Basic Information" accent={colors.primary500}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <TextField
                             label="Institution"
@@ -147,23 +131,8 @@ const EducationFormTemplate: React.FC<EducationFormProps> = ({ onSubmit, mode, e
                             isDisabled={mode === MODE.VIEW}
                         />
                     </div>
-                </div>
-                <div
-                    className="p-4 sm:p-5"
-                    style={{
-                        background: colors.neutral50,
-                        borderRadius: "12px",
-                        border: "1px solid " + colors.neutral200,
-                        boxShadow: cardShadow,
-                    }}
-                >
-                    <h3
-                        className="text-lg font-semibold mb-4 flex items-center"
-                        style={{ color: colors.neutral900 }}
-                    >
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.success500 }} />
-                        Details
-                    </h3>
+                </FormSection>
+                <FormSection title="Details" accent={colors.success500}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <TextField
                             label="Field of Study"
@@ -226,23 +195,8 @@ const EducationFormTemplate: React.FC<EducationFormProps> = ({ onSubmit, mode, e
                             helperText={Boolean(formik.touched.grade && formik.errors.grade) ? formik.errors.grade : ""}
                         />
                     </div>
-                </div>
-                <div
-                    className="p-4 sm:p-5"
-                    style={{
-                        background: colors.neutral50,
-                        borderRadius: "12px",
-                        border: "1px solid " + colors.neutral200,
-                        boxShadow: cardShadow,
-                    }}
-                >
-                    <h3
-                        className="text-lg font-semibold mb-4 flex items-center"
-                        style={{ color: colors.neutral900 }}
-                    >
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.secondary500 }} />
-                        Timeline
-                    </h3>
+                </FormSection>
+                <FormSection title="Timeline" accent={colors.secondary500}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <TextField
                             label="Start Year"
@@ -273,24 +227,9 @@ const EducationFormTemplate: React.FC<EducationFormProps> = ({ onSubmit, mode, e
                             helperText={Boolean(formik.touched.endYear && formik.errors.endYear) ? formik.errors.endYear : ""}
                         />
                     </div>
-                </div>
-                <div
-                    className="p-4 sm:p-5"
-                    style={{
-                        background: colors.neutral50,
-                        borderRadius: "12px",
-                        border: "1px solid " + colors.neutral200,
-                        boxShadow: cardShadow,
-                    }}
-                >
+                </FormSection>
+                <FormSection title="Description" accent={colors.warning500}>
                     <div className="mt-1">
-                        <h3
-                            className="text-lg font-semibold mb-4 flex items-center"
-                            style={{ color: colors.neutral900 }}
-                        >
-                            <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.warning500 }} />
-                            Description
-                        </h3>
                         <RichTextEditor
                             label="Description"
                             placeholder="Enter Description"
@@ -306,8 +245,8 @@ const EducationFormTemplate: React.FC<EducationFormProps> = ({ onSubmit, mode, e
                             </div>
                         )}
                     </div>
-                </div>
-                <div className="mt-8 flex justify-between gap-3">
+                </FormSection>
+                <FormActions>
                     <Button
                         label="Cancel"
                         variant="tertiaryContained"
@@ -321,7 +260,7 @@ const EducationFormTemplate: React.FC<EducationFormProps> = ({ onSubmit, mode, e
                             disabled={formik.isSubmitting}
                         />
                     )}
-                </div>
+                </FormActions>
             </div>
         </FormShell>
     )

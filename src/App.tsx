@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from "react";
+import { MotionConfig } from "framer-motion";
 import { AuthenticatedUserContext } from "./contexts/AuthenticatedUserContext";
 import AdminRouter from "./routes/AdminRouter";
 import Authentication from "./components/pages/Authentication/Authentication.page";
@@ -16,28 +17,32 @@ function App() {
   });
 
   return (
-    <ThemeProvider>
-      <SnackbarProvider>
-        <AuthenticatedUserContext.Consumer>
-          {({ user }) => (
-            <>
-              <ThemeInjector />
-              <div>
-                {user?.email ? (
-                  <AdminRouter />
-                ) : showLanding ? (
-                  <Suspense fallback={null}>
-                    <Landing onGetStarted={() => setShowLanding(false)} />
-                  </Suspense>
-                ) : (
-                  <Authentication />
-                )}
-              </div>
-            </>
-          )}
-        </AuthenticatedUserContext.Consumer>
-      </SnackbarProvider>
-    </ThemeProvider>
+    // reducedMotion="user": honour the OS "Reduce motion" setting for every
+    // framer-motion animation in the app (CSS keyframes handle it via @media).
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <SnackbarProvider>
+          <AuthenticatedUserContext.Consumer>
+            {({ user }) => (
+              <>
+                <ThemeInjector />
+                <div>
+                  {user?.email ? (
+                    <AdminRouter />
+                  ) : showLanding ? (
+                    <Suspense fallback={null}>
+                      <Landing onGetStarted={() => setShowLanding(false)} />
+                    </Suspense>
+                  ) : (
+                    <Authentication />
+                  )}
+                </div>
+              </>
+            )}
+          </AuthenticatedUserContext.Consumer>
+        </SnackbarProvider>
+      </ThemeProvider>
+    </MotionConfig>
   );
 }
 

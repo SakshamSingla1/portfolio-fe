@@ -11,10 +11,11 @@ import { useColors } from "../../../utils/types";
 const useStyles = createUseStyles({
     label: (colors: any) => ({
         color: colors.neutral700,
-        fontSize: "14px",
-        fontWeight: 500,
+        fontSize: "13px",
+        fontWeight: 600,
         lineHeight: "16px",
-        marginLeft: "8px",
+        marginLeft: "2px",
+        letterSpacing: "-0.01em",
     }),
 });
 

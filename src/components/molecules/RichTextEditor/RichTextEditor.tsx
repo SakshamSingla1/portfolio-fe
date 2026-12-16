@@ -8,6 +8,7 @@ import type { IJodit } from "jodit/esm/types/jodit";
 const JoditEditor = lazy(() => import("jodit-react"));
 import { useColors } from "../../../utils/types";
 import { useTheme } from "../../../contexts/ThemeContext";
+import AiWriteAssist from "../AiWriteAssist/AiWriteAssist";
 
 interface RichTextEditorProps {
     label?: string;
@@ -118,6 +119,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = React.memo(({
     return (
         <div style={{ width: "100%" }}>
             {labelEl}
+            <AiWriteAssist value={value} onApply={onChange} />
             <div
                 style={{
                     borderRadius: 16,

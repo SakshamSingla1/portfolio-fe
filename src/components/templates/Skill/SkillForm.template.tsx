@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { ADMIN_ROUTES } from "../../../utils/constant";
 import { useColors } from "../../../utils/types";
 import FormShell from "../Shared/FormShell.template";
+import { FormActions } from "../Shared/FormSection.template";
 
 const validationSchema = Yup.object().shape({
     logoId: Yup.number()
@@ -229,7 +230,7 @@ const SkillFormTemplate = ({ mode, onSubmit, skill }: SkillFormProps) => {
                         />
                     </div>
                 </div>
-                <div className="flex justify-between gap-3">
+                <FormActions>
                     <Button label="Cancel" variant="tertiaryContained" onClick={onClose} />
                     {mode !== MODE.VIEW && (
                         <Button
@@ -239,7 +240,7 @@ const SkillFormTemplate = ({ mode, onSubmit, skill }: SkillFormProps) => {
                             disabled={formik.isSubmitting}
                         />
                     )}
-                </div>
+                </FormActions>
             </div>
         </FormShell>
     );

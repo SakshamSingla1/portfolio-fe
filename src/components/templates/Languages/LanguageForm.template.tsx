@@ -1,4 +1,3 @@
-import React from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useNavigate } from "react-router-dom";
@@ -9,6 +8,7 @@ import { MODE, ADMIN_ROUTES, LANGUAGE_PROFICIENCY_OPTIONS } from "../../../utils
 import { type Language, type LanguageRequest } from "../../../services/useLanguageService";
 import { useColors } from "../../../utils/types";
 import FormShell from "../Shared/FormShell.template";
+import { FormSection, FormActions } from "../Shared/FormSection.template";
 
 const validationSchema = Yup.object({
     languageName: Yup.string().required("Language name is required"),
@@ -28,11 +28,6 @@ const LanguageFormTemplate = ({ onSubmit, mode, language }: LanguageFormProps) =
     const isView = mode === MODE.VIEW;
 
     const onClose = () => navigate(ADMIN_ROUTES.LANGUAGES);
-
-    const cardStyle: React.CSSProperties = {
-        background: colors.neutral0,
-        border: `1.5px solid ${colors.neutral300}`,
-    };
 
     const formik = useFormik<LanguageRequest>({
         initialValues: {
@@ -55,14 +50,7 @@ const LanguageFormTemplate = ({ onSubmit, mode, language }: LanguageFormProps) =
     return (
         <FormShell title={title} subtitle="Spoken language with proficiency level" breadcrumb="Languages" onBack={onClose} onSubmit={!isView ? () => formik.handleSubmit() : undefined}>
             <div className="flex flex-col gap-6 pb-6">
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3
-                        className="text-lg font-semibold flex items-center mb-6"
-                        style={{ color: colors.neutral800 }}
-                    >
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.primary500 }} />
-                        Language Details
-                    </h3>
+                <FormSection title="Language Details" accent={colors.primary500}>
                     <div className="flex flex-col gap-6">
                         <TextField
                             label="Language Name"
@@ -96,10 +84,10 @@ const LanguageFormTemplate = ({ onSubmit, mode, language }: LanguageFormProps) =
                             helperText={formik.touched.sortOrder && formik.errors.sortOrder ? String(formik.errors.sortOrder) : ""}
                         />
                     </div>
-                </div>
+                </FormSection>
 
                 {!isView && (
-                    <div className="flex justify-between gap-3">
+                    <FormActions>
                         <Button label="Cancel" variant="tertiaryContained" onClick={onClose} />
                         <Button
                             label={mode === MODE.ADD ? "Add Language" : "Save Changes"}
@@ -108,7 +96,7 @@ const LanguageFormTemplate = ({ onSubmit, mode, language }: LanguageFormProps) =
                             loading={formik.isSubmitting}
                             disabled={!formik.dirty}
                         />
-                    </div>
+                    </FormActions>
                 )}
             </div>
         </FormShell>

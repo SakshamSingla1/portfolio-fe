@@ -102,7 +102,7 @@ const AutoCompleteInput: React.FC<AutoCompleteInputProps> = ({
     );
 
     return (
-        <div className={twMerge("w-full transition-opacity duration-200", isDisabled && "opacity-60 pointer-events-none select-none", className)}>
+        <div className={twMerge("w-full transition-opacity duration-200", isDisabled && "pointer-events-none select-none", className)}>
             <Autocomplete
                 {...autoCompleteProps}
                 id={id ?? label ?? "autocomplete"}
@@ -199,10 +199,10 @@ const AutoCompleteInput: React.FC<AutoCompleteInputProps> = ({
                         }}
                         sx={{
                             "& .MuiInputBase-root": {
-                                paddingRight: "8px !important",
+                                padding: "0 8px 0 0 !important",
                             },
                             "& input": {
-                                padding: "13px 14px !important",
+                                padding: "12px 14px !important",
                             }
                         }}
                     />
@@ -223,7 +223,7 @@ const AutoCompleteInput: React.FC<AutoCompleteInputProps> = ({
             />
 
             {helperText && !error && (
-                <div className="mt-1.5 ml-2 text-xs text-gray-500 select-none">{helperText}</div>
+                <div className="mt-1.5 ml-0.5 text-xs text-[var(--color-neutral-500)] select-none">{helperText}</div>
             )}
         </div>
     );

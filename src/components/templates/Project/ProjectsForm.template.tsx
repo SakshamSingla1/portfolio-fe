@@ -18,6 +18,7 @@ import { useSkillService, type SkillDropdown, } from "../../../services/useSkill
 import { FiTrash2 } from "react-icons/fi";
 import { useColors } from "../../../utils/types";
 import FormShell from "../Shared/FormShell.template";
+import { FormSection, FormActions } from "../Shared/FormSection.template";
 
 const validationSchema = Yup.object({
     projectName: Yup.string().required("Project name is required"),
@@ -181,7 +182,6 @@ const ProjectFormTemplate = ({ onSubmit, mode, projects }: ProjectFormProps) => 
         return { url: newPreviewUrls[targetIndex] || "", publicId: "" };
     };
 
-
     const skillOptions = useMemo(
         () =>
             skills
@@ -250,14 +250,7 @@ const ProjectFormTemplate = ({ onSubmit, mode, projects }: ProjectFormProps) => 
         loadSkills();
     }, [loadSkills]);
 
-    const cardStyle: React.CSSProperties = {
-        background: colors.neutral0,
-        border: `1.5px solid ${colors.neutral300}`,
-    };
 
-    const sectionTitleStyle: React.CSSProperties = {
-        color: colors.neutral800,
-    };
 
     return (
         <FormShell
@@ -267,11 +260,7 @@ const ProjectFormTemplate = ({ onSubmit, mode, projects }: ProjectFormProps) => 
             onSubmit={mode !== MODE.VIEW ? () => formik.handleSubmit() : undefined}
         >
             <div className="px-3 py-4 sm:p-6 space-y-6 sm:space-y-8">
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.primary500 }} />
-                        Basic Information
-                    </h3>
+                <FormSection title="Basic Information" accent={colors.primary500}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <TextField
                             label="Project Name"
@@ -297,13 +286,9 @@ const ProjectFormTemplate = ({ onSubmit, mode, projects }: ProjectFormProps) => 
                             disabled={mode === MODE.VIEW}
                         />
                     </div>
-                </div>
+                </FormSection>
 
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 bg-green-500 rounded-full mr-3" />
-                        Technologies Used
-                    </h3>
+                <FormSection title="Technologies Used" accent={colors.success500}>
 
                     <AutoCompleteInput
                         label="Add Technology"
@@ -348,13 +333,9 @@ const ProjectFormTemplate = ({ onSubmit, mode, projects }: ProjectFormProps) => 
                             />
                         ))}
                     </div>
-                </div>
+                </FormSection>
 
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 bg-purple-500 rounded-full mr-3" />
-                        Timeline
-                    </h3>
+                <FormSection title="Timeline" accent={colors.secondary500}>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <DatePicker
@@ -389,13 +370,9 @@ const ProjectFormTemplate = ({ onSubmit, mode, projects }: ProjectFormProps) => 
                             isDisabled={mode === MODE.VIEW}
                         />
                     </div>
-                </div>
+                </FormSection>
 
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 bg-red-500 rounded-full mr-3" />
-                        GitHub Repositories
-                    </h3>
+                <FormSection title="GitHub Repositories" accent={colors.error500}>
                     {(formik.values.githubRepositories.length ? formik.values.githubRepositories : [""]).map((repo, index) => {
                         return (
                             <div key={index} className="flex items-center gap-3 mb-3">
@@ -435,12 +412,8 @@ const ProjectFormTemplate = ({ onSubmit, mode, projects }: ProjectFormProps) => 
                                 {formik.errors.githubRepositories}
                             </p>
                         )}
-                </div>
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm gap-3" style={cardStyle}>
-                    <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 bg-orange-500 rounded-xl mr-3" />
-                        Project Images
-                    </h3>
+                </FormSection>
+                <FormSection title="Project Images" accent={colors.warning500} className="gap-3">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
                         {(formik.values.projectImages.length > 0 ? formik.values.projectImages : [null]).map((image, index) => {
                             const isPrimary = index === 0;
@@ -511,13 +484,9 @@ const ProjectFormTemplate = ({ onSubmit, mode, projects }: ProjectFormProps) => 
                             {String(formik.errors.hasImages)}
                         </p>
                     )}
-                </div>
+                </FormSection>
 
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 bg-pink-500 rounded-full mr-3" />
-                        Project Description
-                    </h3>
+                <FormSection title="Project Description" accent={colors.accent500}>
 
                     <RichTextEditor
                         label="Project Description"
@@ -529,9 +498,9 @@ const ProjectFormTemplate = ({ onSubmit, mode, projects }: ProjectFormProps) => 
                         helperText={Boolean(formik.touched.projectDescription && formik.errors.projectDescription) ? formik.errors.projectDescription : ""}
                         required={true}
                     />
-                </div>
+                </FormSection>
 
-                <div className="flex justify-between gap-3">
+                <FormActions>
                     <Button label="Cancel" variant="tertiaryContained" onClick={onClose} />
                     {mode !== MODE.VIEW && (
                         <Button
@@ -541,7 +510,7 @@ const ProjectFormTemplate = ({ onSubmit, mode, projects }: ProjectFormProps) => 
                             disabled={formik.isSubmitting}
                         />
                     )}
-                </div>
+                </FormActions>
             </div>
         </FormShell>
     );

@@ -20,6 +20,7 @@ import EmailNotificationForm from "./EmailNotificationForm.template";
 import SmsNotificationForm from "./SmsNotificationForm.template";
 import WhatsappNotificationForm from "./WhatsappNotificationForm.template";
 import FormShell from "../Shared/FormShell.template";
+import { FormActions } from "../Shared/FormSection.template";
 
 interface TemplateFormProps {
     formik: FormikProps<INotificationTemplateFormPayload>;
@@ -502,7 +503,7 @@ const TemplateFormTemplate: React.FC<TemplateFormProps> = ({ formik, mode }) => 
                     </div>
                 </div>
 
-                <div className="flex justify-end gap-3">
+                <FormActions align="end">
                     <Button variant="tertiaryContained" label="Cancel" onClick={onClose} />
                     <Button
                         variant="primaryContained"
@@ -510,7 +511,7 @@ const TemplateFormTemplate: React.FC<TemplateFormProps> = ({ formik, mode }) => 
                         disabled={formik.isSubmitting}
                         onClick={() => formik.handleSubmit()}
                     />
-                </div>
+                </FormActions>
             </div>
             </FormShell>
         </>

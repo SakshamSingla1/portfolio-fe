@@ -12,6 +12,7 @@ import { makeRoute, capitalizeFirstLetter } from "../../../utils/helper";
 import { type ColorTheme } from "../../../services/useColorThemeService";
 import { DEFAULT_PALETTE } from "../../../utils/themeConstants";
 import FormShell from "../Shared/FormShell.template";
+import { FormActions } from "../Shared/FormSection.template";
 
 interface ColorThemeFormProps {
   onSubmit: (values: ColorTheme) => void;
@@ -128,7 +129,7 @@ const ColorThemeForm: React.FC<ColorThemeFormProps> = ({
           </div>
         ))}
 
-        <div className="flex justify-between gap-3 pt-4">
+        <FormActions>
           <Button
             variant="tertiaryContained"
             label="Cancel"
@@ -144,7 +145,7 @@ const ColorThemeForm: React.FC<ColorThemeFormProps> = ({
               disabled={formik.isSubmitting}
             />
           )}
-        </div>
+        </FormActions>
       </div>
     </FormShell>
   );

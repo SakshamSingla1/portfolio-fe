@@ -12,6 +12,7 @@ import TextField from "../../atoms/TextField/TextField";
 import ImageUpload from "../../atoms/ImageUpload/ImageUpload";
 import RichTextEditor from "../../molecules/RichTextEditor/RichTextEditor";
 import FormShell from "../Shared/FormShell.template";
+import { FormSection } from "../Shared/FormSection.template";
 
 const validationSchema = Yup.object({
     title: Yup.string().required("Title is required"),
@@ -122,13 +123,6 @@ const ServiceFormTemplate = ({ onSubmit, mode, service }: ServiceFormProps) => {
         return { url, publicId: "" };
     };
 
-    const cardStyle: React.CSSProperties = {
-        background: colors.neutral0,
-        border: `1.5px solid ${colors.neutral300}`,
-    };
-
-    const sectionTitleStyle: React.CSSProperties = { color: colors.neutral800 };
-
     return (
         <FormShell
             title={mode === MODE.ADD ? "Add Service" : mode === MODE.EDIT ? "Edit Service" : "Service Details"}
@@ -143,11 +137,7 @@ const ServiceFormTemplate = ({ onSubmit, mode, service }: ServiceFormProps) => {
             onSubmit={mode !== MODE.VIEW ? () => formik.handleSubmit() : undefined}
         >
             <div className="px-3 py-4 sm:p-6 space-y-6 sm:space-y-8">
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.primary500 }} />
-                        Service Details
-                    </h3>
+                <FormSection title="Service Details" accent={colors.primary500}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <TextField
                             label="Title"
@@ -185,13 +175,9 @@ const ServiceFormTemplate = ({ onSubmit, mode, service }: ServiceFormProps) => {
                             disabled={mode === MODE.VIEW}
                         />
                     </div>
-                </div>
+                </FormSection>
 
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.secondary500 }} />
-                        Description
-                    </h3>
+                <FormSection title="Description" accent={colors.secondary500}>
                     <RichTextEditor
                         label="Description"
                         placeholder="Describe what this service includes..."
@@ -199,13 +185,9 @@ const ServiceFormTemplate = ({ onSubmit, mode, service }: ServiceFormProps) => {
                         onChange={handleDescriptionChange}
                         isEditMode={mode !== MODE.VIEW}
                     />
-                </div>
+                </FormSection>
 
-                <div className="px-3 py-4 sm:p-6 rounded-xl shadow-sm" style={cardStyle}>
-                    <h3 className="text-lg font-semibold flex items-center mb-4" style={sectionTitleStyle}>
-                        <div className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: colors.success500 }} />
-                        Banner & Visibility
-                    </h3>
+                <FormSection title="Banner & Visibility" accent={colors.success500}>
                     <div className="flex flex-col gap-5">
                         <ImageUpload
                             label="Banner Image"
@@ -242,7 +224,7 @@ const ServiceFormTemplate = ({ onSubmit, mode, service }: ServiceFormProps) => {
                             />
                         </div>
                     </div>
-                </div>
+                </FormSection>
 
                 <div className="flex justify-between gap-3">
                     <button
