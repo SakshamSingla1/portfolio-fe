@@ -14,6 +14,8 @@ import { DateUtils } from "../../../utils/helper";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import { FaFileAlt } from "react-icons/fa";
 import ConfirmDialog from "../../molecules/ConfirmDialog/ConfirmDialog";
+import AtsScorePanel from "../../organisms/AtsScorePanel/AtsScorePanel";
+import { FiTarget } from "react-icons/fi";
 
 interface ResumeTableTemplateProps {
     resumes: DocumentUploadResponse[];
@@ -46,6 +48,8 @@ const ResumeTableTemplate: React.FC<ResumeTableTemplateProps> = ({
 
     const [idPendingDelete, setIdPendingDelete] = useState<number | null>(null);
     const [deleting, setDeleting] = useState(false);
+    // null = closed; { id: null } = check any PDF; { id } = score that saved resume
+    const [atsTarget, setAtsTarget] = useState<{ id: number | null; fileName?: string } | null>(null);
 
     const handleActivateResume = useCallback(async (id?: number | null) => {
         if (!id) return;
@@ -92,6 +96,16 @@ const ResumeTableTemplate: React.FC<ResumeTableTemplateProps> = ({
         DateUtils.dateTimeSecondToDate(resume.updatedAt ?? ""),
         <div key={resume.id} className={`flex ${isMobile ? 'justify-end' : ''} space-x-2`}>
             <ActionButtons onView={() => handleView(resume.fileUrl, resume.status)} />
+            {resume.status !== 'DELETED' && resume.id != null && (
+                <button
+                    onClick={() => setAtsTarget({ id: resume.id ?? null, fileName: resume.fileName })}
+                    className="h-6 px-2 rounded-md inline-flex items-center gap-1 text-[11px] font-semibold transition-colors hover:bg-black/5"
+                    title="ATS score"
+                    aria-label={`ATS score for ${resume.fileName}`}
+                >
+                    <FiTarget size={13} /> ATS
+                </button>
+            )}
             {resume.status === 'INACTIVE' && (
                 <button
                     onClick={() => handleActivateResume(resume.id)}
@@ -140,15 +154,23 @@ const ResumeTableTemplate: React.FC<ResumeTableTemplateProps> = ({
             <ListingShell
                 title="Resumes"
                 icon={<FaFileAlt />}
-                description="Manage your resume files"
+                description="Manage your resume files and check how applicant tracking systems read them"
                 count={pagination.totalRecords}
-                isAddButtonVisible={false}
+                isAddButtonVisible
+                addButtonLabel="Check a PDF"
+                addButtonOnClick={() => setAtsTarget({ id: null })}
                 searchValue={searchValue}
                 onSearchChange={onSearchChange}
                 filterContent={filterContent}
             >
                 <TableV1 schema={schema} records={records} isLoading={isLoading} />
             </ListingShell>
+            <AtsScorePanel
+                open={atsTarget != null}
+                onClose={() => setAtsTarget(null)}
+                resumeId={atsTarget?.id ?? null}
+                fileName={atsTarget?.fileName}
+            />
             <ConfirmDialog
                 open={idPendingDelete != null}
                 title="Delete this resume?"
