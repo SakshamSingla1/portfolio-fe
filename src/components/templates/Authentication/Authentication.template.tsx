@@ -1,160 +1,82 @@
-import React, { useEffect, type ReactNode, useState } from "react";
+import React, { useEffect, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import OnboardingSection from "./OnboardingSection.template";
-import { AUTH_STATE, useColors } from "../../../utils/types";
 import { motion } from "framer-motion";
+import { FiLock } from "react-icons/fi";
+import OnboardingSection from "./OnboardingSection.template";
+import BrandLogo from "../../atoms/BrandLogo/BrandLogo";
+import { AUTH_STATE } from "../../../utils/types";
+import { BRAND } from "../../../utils/brand";
+import { AUTH_TEXT } from "./authText";
 
 interface AuthenticationTemplateProps {
   children: ReactNode;
   setAuthState: (authState: AUTH_STATE) => void;
 }
 
-const NOISE_SVG = `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
-
-const AuthenticationTemplate: React.FC<AuthenticationTemplateProps> = ({
-  children,
-  setAuthState,
-}) => {
-  const colors = useColors();
+/* Full-height split layout. Desktop: product showcase on the left, the form
+   column on the right. Below lg the showcase is dropped and the form gets the
+   whole screen with the brand on top (the landing page already did the
+   introducing, so there's no extra "enter" screen on phones). */
+const AuthenticationTemplate: React.FC<AuthenticationTemplateProps> = ({ children, setAuthState }) => {
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
-
-  const [isDesktopView, setIsDesktopView] = useState<boolean>(window.innerWidth >= 1024);
-  const [isOnboardingVisible, setIsOnboardingVisible] = useState<boolean>(!token);
-
-  const onFlip = () => {
-    if (!isDesktopView && !token) {
-      setIsOnboardingVisible(false);
-      setAuthState(AUTH_STATE.LOGIN_WITH_EMAIL);
-    } else if (!isDesktopView && token) {
-      setIsOnboardingVisible(false);
-      setAuthState(AUTH_STATE.RESET_PASSWORD);
-    }
-  };
-
-  useEffect(() => {
-    const handleResize = () => setIsDesktopView(window.innerWidth >= 1024);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
 
   useEffect(() => {
     if (token) setAuthState(AUTH_STATE.RESET_PASSWORD);
   }, [token, setAuthState]);
 
-  const showOnboarding = isDesktopView || isOnboardingVisible;
-
-  const pageBg = `radial-gradient(ellipse at 30% 20%, #1e293b 0%, #020617 60%)`;
-
   return (
-    <>
-      {/* Fixed background layer — stays in place while content scrolls */}
-      <div
-        style={{
-          position: "fixed",
-          inset: 0,
-          background: pageBg,
-          zIndex: 0,
-          pointerEvents: "none",
-        }}
-      >
+    <div className="dark auth-shell relative min-h-screen w-full overflow-x-hidden" style={{ background: "#05080f", colorScheme: "dark" }}>
+      {/* ambient light behind the form column */}
+      <div className="fixed inset-0 pointer-events-none" aria-hidden>
+        <motion.div
+          className="absolute top-[-15%] right-[-10%] w-[620px] h-[620px] rounded-full"
+          style={{ background: `radial-gradient(circle, ${BRAND.blue}26 0%, transparent 65%)`, filter: "blur(40px)" }}
+          animate={{ scale: [1, 1.12, 1], opacity: [0.8, 1, 0.8] }}
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+        />
         <div
-          style={{ position: "absolute", inset: 0, backgroundImage: NOISE_SVG, opacity: 0.04 }}
-        />
-        <motion.div
-          style={{
-            position: "absolute", top: "-10%", left: "-10%",
-            width: "500px", height: "500px", borderRadius: "50%",
-            background: `radial-gradient(circle, ${colors.primary500}30 0%, transparent 70%)`,
-            filter: "blur(70px)",
-          }}
-          animate={{ scale: [1, 1.2, 1], x: [0, 50, 0], y: [0, 30, 0] }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          style={{
-            position: "absolute", bottom: "-10%", right: "-10%",
-            width: "600px", height: "600px", borderRadius: "50%",
-            background: `radial-gradient(circle, ${colors.primary700}22 0%, transparent 70%)`,
-            filter: "blur(90px)",
-          }}
-          animate={{ scale: [1, 1.3, 1], x: [0, -40, 0], y: [0, -60, 0] }}
-          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        />
-        <motion.div
-          style={{
-            position: "absolute", top: "40%", left: "40%",
-            width: "280px", height: "280px", borderRadius: "50%",
-            background: `radial-gradient(circle, ${colors.primary600}14 0%, transparent 70%)`,
-            filter: "blur(60px)",
-          }}
-          animate={{ scale: [1, 1.4, 1], opacity: [0.5, 1, 0.5] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+          className="absolute bottom-[-20%] left-[30%] w-[520px] h-[520px] rounded-full"
+          style={{ background: `radial-gradient(circle, ${BRAND.violet}24 0%, transparent 65%)`, filter: "blur(40px)" }}
         />
       </div>
 
-      {/* Scrollable content layer — grows with content, scrolls the page */}
-      <div
-        style={{
-          minHeight: "100vh",
-          width: "100%",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "flex-start",
-          padding: "1.5rem 1rem",
-          position: "relative",
-          zIndex: 2,
-          overflowX: "hidden",
-        }}
-      >
-        <div
-          className={`relative w-full flex md:w-10/12 lg:w-9/12 mx-auto my-auto ${
-            isDesktopView ? "flex-row items-stretch" : "flex-col items-center justify-center"
-          }`}
-          style={{ minHeight: isDesktopView ? "600px" : "auto" }}
-        >
-          {!isDesktopView && showOnboarding && (
-            <div className="w-full flex justify-center items-center mt-4 mb-6">
-              <div
-                className="w-full overflow-hidden rounded-2xl shadow-2xl"
-                style={{
-                  backgroundColor: "rgba(10,15,30,0.85)",
-                  backdropFilter: "blur(20px)",
-                  border: `1px solid rgba(255,255,255,0.06)`,
-                }}
-              >
-                <OnboardingSection onFlip={onFlip} />
-              </div>
-            </div>
-          )}
+      <div className="relative z-[1] min-h-screen grid lg:grid-cols-[1.08fr_1fr]">
+        <aside className="hidden lg:block p-4 h-screen sticky top-0">
+          <OnboardingSection />
+        </aside>
 
-          {isDesktopView && (
-            <div className="w-full flex">
-              <OnboardingSection onFlip={onFlip} />
+        <main className="flex flex-col min-h-screen px-5 sm:px-10 py-6 lg:py-8">
+          <div className="flex items-center justify-between lg:justify-end">
+            <div className="lg:hidden">
+              <BrandLogo size={30} />
             </div>
-          )}
+            <span
+              className="inline-flex items-center gap-1.5 text-[12px] font-medium px-3 py-1.5 rounded-full"
+              style={{ color: AUTH_TEXT.muted, background: "rgba(255,255,255,0.04)", border: `1px solid ${AUTH_TEXT.line}` }}
+            >
+              <FiLock size={11} /> Secure sign-in
+            </span>
+          </div>
 
-          {!(!isDesktopView && showOnboarding) && (
-            <div
-              className={`dark ${
-                isDesktopView
-                  ? "w-full rounded-tr-3xl rounded-br-3xl flex items-center justify-center"
-                  : "w-full rounded-2xl"
-              }`}
-              style={{
-                backgroundColor: "rgba(12, 16, 32, 0.96)",
-                border: "1px solid rgba(255,255,255,0.07)",
-                backdropFilter: "blur(28px)",
-                boxShadow: "0 32px 64px -16px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.04)",
-                padding: isDesktopView ? "2.5rem" : "1.5rem",
-              }}
+          <div className="flex-1 flex items-center justify-center py-8 lg:py-10">
+            <motion.div
+              className="auth-card w-full max-w-[468px] rounded-[26px] px-6 py-8 sm:px-8 sm:py-10"
+              initial={{ opacity: 0, y: 18, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             >
               {children}
-            </div>
-          )}
-        </div>
+            </motion.div>
+          </div>
+
+          <footer className="flex flex-wrap items-center justify-between gap-2 text-[12px]" style={{ color: AUTH_TEXT.faint }}>
+            <span>© {new Date().getFullYear()} PortfoliosBuilder</span>
+            <span>Encrypted sessions · Two-factor ready</span>
+          </footer>
+        </main>
       </div>
-    </>
+    </div>
   );
 };
 
