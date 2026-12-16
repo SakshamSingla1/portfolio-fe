@@ -3,14 +3,15 @@ import { useAuthService, type PasswordResetConfirmDTO } from "../../../services/
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useState } from "react";
-import { FiLock, FiEye, FiEyeOff } from "react-icons/fi";
-import { AUTH_STATE, HTTP_STATUS, useColors } from "../../../utils/types";
+import { FiKey, FiLock, FiEye, FiEyeOff } from "react-icons/fi";
+import { AUTH_STATE, HTTP_STATUS } from "../../../utils/types";
 import { useSearchParams } from "react-router-dom";
 import { InputAdornment, IconButton } from "@mui/material";
 import Button from "../../atoms/Button/Button";
 import { useSnackbar } from "../../../hooks/useSnackBar";
 import PasswordStrengthMeter from "../../atoms/PasswordStrengthMeter/PasswordStrengthMeter";
-import { motion } from "framer-motion";
+import { AUTH_TEXT } from "./authText";
+import { AuthDivider, AuthHeader, AuthStep, AuthSwitchPrompt } from "./AuthUI";
 
 interface ResetPasswordProps {
   setAuthState: (authState: AUTH_STATE) => void;
@@ -27,7 +28,6 @@ const validationSchema = Yup.object({
 });
 
 const ResetPassword: React.FC<ResetPasswordProps> = ({ setAuthState }) => {
-  const colors = useColors();
   const authService = useAuthService();
   const [isLoading, setIsLoading] = useState(false);
   const [searchParams] = useSearchParams();
@@ -56,96 +56,72 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ setAuthState }) => {
     },
   });
 
-  const iconStyle = { color: "rgba(255,255,255,0.3)" };
+  const iconStyle = { color: AUTH_TEXT.icon };
 
   return (
-    <motion.div
-      className="w-full"
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-    >
-      <div className="px-8 py-10">
-        <div className="mb-8">
-          <motion.div
-            className="inline-flex items-center justify-center p-3 rounded-2xl mb-4 text-white text-2xl"
-            style={{
-              background: `linear-gradient(135deg, ${colors.primary500}, ${colors.primary700})`,
-              boxShadow: `0 8px 24px -4px ${colors.primary500}50`,
-            }}
-            whileHover={{ scale: 1.05, rotate: 4 }}
-            transition={{ type: "spring", stiffness: 300, damping: 15 }}
-          >
-            <FiLock />
-          </motion.div>
-          <h2 className="text-2xl font-black tracking-tight" style={{ color: "rgba(255,255,255,0.92)" }}>
-            Reset your password
-          </h2>
-          <p className="text-sm mt-1" style={{ color: "rgba(255,255,255,0.45)" }}>
-            Enter your new password below
-          </p>
-        </div>
+    <AuthStep onSubmit={() => formik.handleSubmit()}>
+      <AuthHeader icon={<FiKey />} title="Choose a new password" subtitle="Use at least 6 characters. A mix of letters, numbers and symbols is strongest." />
 
-        <div className="space-y-5">
-          <div>
-            <TextField
-              className="auth-input"
-              fullWidth name="newPassword" type={showPassword ? "text" : "password"} label="New Password"
-              value={formik.values.newPassword} onChange={formik.handleChange} onBlur={formik.handleBlur}
-              InputProps={{
-                startAdornment: <InputAdornment position="start"><FiLock style={iconStyle} /></InputAdornment>,
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton onClick={() => setShowPassword(!showPassword)} edge="end" size="small" style={iconStyle}>
-                      {showPassword ? <FiEyeOff /> : <FiEye />}
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
-              error={formik.touched.newPassword && Boolean(formik.errors.newPassword)}
-              helperText={formik.touched.newPassword && formik.errors.newPassword ? String(formik.errors.newPassword) : ""}
-            />
-            <PasswordStrengthMeter password={formik.values.newPassword || ""} className="auth-password-strength" />
-          </div>
-          <TextField
-            className="auth-input"
-            fullWidth name="confirmPassword" type={showConfirmPassword ? "text" : "password"} label="Confirm Password"
-            value={formik.values.confirmPassword} onChange={formik.handleChange} onBlur={formik.handleBlur}
-            InputProps={{
-              startAdornment: <InputAdornment position="start"><FiLock style={iconStyle} /></InputAdornment>,
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton onClick={() => setShowConfirmPassword(!showConfirmPassword)} edge="end" size="small" style={iconStyle}>
-                    {showConfirmPassword ? <FiEyeOff /> : <FiEye />}
-                  </IconButton>
-                </InputAdornment>
-              ),
-            }}
-            error={formik.touched.confirmPassword && Boolean(formik.errors.confirmPassword)}
-            helperText={formik.touched.confirmPassword && formik.errors.confirmPassword ? String(formik.errors.confirmPassword) : ""}
-          />
-        </div>
-
-        <div className="mt-6">
-          <Button
-            label={isLoading ? "Resetting…" : "Reset Password"}
-            variant="primaryContained" fullWidth
-            disabled={isLoading} onClick={() => formik.handleSubmit()}
-          />
-        </div>
-
-        <p className="text-sm text-center mt-6" style={{ color: "rgba(255,255,255,0.45)" }}>
-          Remember your password?{" "}
-          <span
-            className="font-semibold cursor-pointer hover:underline"
-            style={{ color: colors.primary400 }}
-            onClick={() => setAuthState(AUTH_STATE.LOGIN_WITH_EMAIL)}
-          >
-            Sign in
-          </span>
-        </p>
+      <div className="space-y-4">
+        <div>
+                <TextField
+                    className="auth-input"
+                    fullWidth name="newPassword" type={showPassword ? "text" : "password"} label="New password"
+                    autoComplete="new-password"
+                    value={formik.values.newPassword} onChange={formik.handleChange} onBlur={formik.handleBlur}
+                    InputProps={{
+                        startAdornment: <InputAdornment position="start"><FiLock style={iconStyle} /></InputAdornment>,
+                        endAdornment: (
+                            <InputAdornment position="end">
+                                <IconButton onClick={() => setShowPassword(!showPassword)} edge="end" size="small" style={iconStyle} aria-label={showPassword ? "Hide password" : "Show password"}>
+                                    {showPassword ? <FiEyeOff /> : <FiEye />}
+                                </IconButton>
+                            </InputAdornment>
+                        ),
+                    }}
+                    error={formik.touched.newPassword && Boolean(formik.errors.newPassword)}
+                    helperText={formik.touched.newPassword && formik.errors.newPassword ? String(formik.errors.newPassword) : ""}
+                />
+                <PasswordStrengthMeter password={formik.values.newPassword || ""} className="auth-password-strength" />
+</div>
+        
+                <TextField
+                    className="auth-input"
+                    fullWidth name="confirmPassword" type={showConfirmPassword ? "text" : "password"} label="Confirm new password"
+                    autoComplete="new-password"
+                    value={formik.values.confirmPassword} onChange={formik.handleChange} onBlur={formik.handleBlur}
+                    InputProps={{
+                        startAdornment: <InputAdornment position="start"><FiLock style={iconStyle} /></InputAdornment>,
+                        endAdornment: (
+                            <InputAdornment position="end">
+                                <IconButton onClick={() => setShowConfirmPassword(!showConfirmPassword)} edge="end" size="small" style={iconStyle} aria-label={showConfirmPassword ? "Hide password" : "Show password"}>
+                                    {showConfirmPassword ? <FiEyeOff /> : <FiEye />}
+                                </IconButton>
+                            </InputAdornment>
+                        ),
+                    }}
+                    error={formik.touched.confirmPassword && Boolean(formik.errors.confirmPassword)}
+                    helperText={formik.touched.confirmPassword && formik.errors.confirmPassword ? String(formik.errors.confirmPassword) : ""}
+                />
       </div>
-    </motion.div>
+      {!formik.values.token && (
+        <p className="mt-3 text-[12.5px]" style={{ color: "#fca5a5" }}>
+          This reset link is missing its token. Request a new link from the sign-in screen.
+        </p>
+      )}
+
+      <div className="mt-6">
+        <Button
+          label={isLoading ? "Saving…" : "Save new password"}
+          variant="primaryContained" className="auth-cta" fullWidth size="large"
+          disabled={isLoading} onClick={() => formik.handleSubmit()}
+        />
+      </div>
+
+      <AuthDivider />
+
+      <AuthSwitchPrompt prompt="Remembered it?" action="Sign in" onClick={() => setAuthState(AUTH_STATE.LOGIN_WITH_EMAIL)} />
+    </AuthStep>
   );
 };
 

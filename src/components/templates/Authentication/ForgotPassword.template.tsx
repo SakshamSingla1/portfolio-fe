@@ -2,13 +2,14 @@ import TextField from "../../atoms/TextField/TextField";
 import { useAuthService } from "../../../services/useAuthService";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { FiLock, FiMail, FiArrowLeft } from "react-icons/fi";
-import { AUTH_STATE, HTTP_STATUS, useColors } from "../../../utils/types";
+import { FiKey, FiMail } from "react-icons/fi";
+import { AUTH_STATE, HTTP_STATUS } from "../../../utils/types";
 import Button from "../../atoms/Button/Button";
 import { useState } from "react";
 import { InputAdornment } from "@mui/material";
 import { useSnackbar } from "../../../hooks/useSnackBar";
-import { motion } from "framer-motion";
+import { AUTH_TEXT } from "./authText";
+import { AuthBack, AuthDivider, AuthHeader, AuthStep, AuthSwitchPrompt } from "./AuthUI";
 
 interface ForgotPasswordProps {
     setAuthState: (authState: AUTH_STATE) => void;
@@ -19,7 +20,6 @@ const validationSchema = Yup.object({
 });
 
 const ForgotPassword: React.FC<ForgotPasswordProps> = ({ setAuthState }) => {
-    const colors = useColors();
     const authService = useAuthService();
     const { showSnackbar } = useSnackbar();
     const [isLoading, setIsLoading] = useState(false);
@@ -44,80 +44,39 @@ const ForgotPassword: React.FC<ForgotPasswordProps> = ({ setAuthState }) => {
     });
 
     return (
-        <motion.div
-            className="w-full"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
-        >
-            <div className="px-8 py-10">
-                <button
-                    type="button"
-                    onClick={() => setAuthState(AUTH_STATE.LOGIN_WITH_EMAIL)}
-                    className="flex items-center gap-2 mb-7 text-sm font-medium hover:opacity-70 transition-opacity"
-                    style={{ color: colors.primary400 }}
-                >
-                    <FiArrowLeft /> Back to login
-                </button>
+        <AuthStep onSubmit={() => formik.handleSubmit()}>
+            <AuthBack label="Back to sign in" onClick={() => setAuthState(AUTH_STATE.LOGIN_WITH_EMAIL)} />
+            <AuthHeader icon={<FiKey />} title="Forgot your password?" subtitle="Enter the email you signed up with and we'll send you a reset link." />
 
-                <div className="mb-8">
-                    <motion.div
-                        className="inline-flex items-center justify-center p-3 rounded-2xl mb-4 text-white text-2xl"
-                        style={{
-                            background: `linear-gradient(135deg, ${colors.primary500}, ${colors.primary700})`,
-                            boxShadow: `0 8px 24px -4px ${colors.primary500}50`,
-                        }}
-                        whileHover={{ scale: 1.05, rotate: 4 }}
-                        transition={{ type: "spring", stiffness: 300, damping: 15 }}
-                    >
-                        <FiLock />
-                    </motion.div>
-                    <h2 className="text-2xl font-black tracking-tight" style={{ color: "rgba(255,255,255,0.92)" }}>
-                        Forgot password?
-                    </h2>
-                    <p className="text-sm mt-1" style={{ color: "rgba(255,255,255,0.45)" }}>
-                        We'll send a reset link to your email address
-                    </p>
-                </div>
+            <TextField
+                className="auth-input"
+                fullWidth name="email" label="Email address"
+                autoComplete="email"
+                value={formik.values.email}
+                onChange={formik.handleChange} onBlur={formik.handleBlur}
+                InputProps={{
+                    startAdornment: (
+                        <InputAdornment position="start">
+                            <FiMail style={{ color: AUTH_TEXT.icon }} />
+                        </InputAdornment>
+                    ),
+                }}
+                error={formik.touched.email && Boolean(formik.errors.email)}
+                helperText={formik.touched.email && formik.errors.email ? String(formik.errors.email) : ""}
+            />
 
-                <div className="space-y-4">
-                    <TextField
-                        className="auth-input"
-                        fullWidth name="email" label="Email Address"
-                        value={formik.values.email}
-                        onChange={formik.handleChange} onBlur={formik.handleBlur}
-                        InputProps={{
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <FiMail style={{ color: "rgba(255,255,255,0.3)" }} />
-                                </InputAdornment>
-                            ),
-                        }}
-                        error={formik.touched.email && Boolean(formik.errors.email)}
-                        helperText={formik.touched.email && formik.errors.email ? String(formik.errors.email) : ""}
-                    />
-                </div>
-
-                <div className="mt-6">
-                    <Button
-                        label={isLoading ? "Sending…" : "Send Reset Link"}
-                        variant="primaryContained" fullWidth
-                        onClick={() => formik.handleSubmit()} disabled={isLoading}
-                    />
-                </div>
-
-                <p className="text-sm text-center mt-6" style={{ color: "rgba(255,255,255,0.45)" }}>
-                    Remember your password?{" "}
-                    <span
-                        className="font-semibold cursor-pointer hover:underline"
-                        style={{ color: colors.primary400 }}
-                        onClick={() => setAuthState(AUTH_STATE.LOGIN_WITH_EMAIL)}
-                    >
-                        Sign in
-                    </span>
-                </p>
+            <div className="mt-6">
+                <Button
+                    label={isLoading ? "Sending link…" : "Send reset link"}
+                    variant="primaryContained" className="auth-cta" fullWidth size="large"
+                    onClick={() => formik.handleSubmit()} disabled={isLoading}
+                />
             </div>
-        </motion.div>
+
+            <AuthDivider />
+
+            <AuthSwitchPrompt prompt="Remembered it?" action="Sign in" onClick={() => setAuthState(AUTH_STATE.LOGIN_WITH_EMAIL)} />
+        </AuthStep>
     );
 };
 

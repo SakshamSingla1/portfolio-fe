@@ -5,7 +5,7 @@ import { useColors } from "../../../utils/types";
 /** The AI mark used everywhere AI appears: a four-point spark with the theme's
  * primary → secondary gradient. `thinking` adds a slow rotate + pulse while a
  * request is in flight (the only time it moves). */
-export const AiSpark: React.FC<{ size?: number; thinking?: boolean; className?: string }> = ({ size = 16, thinking = false, className }) => {
+export const AiSpark: React.FC<{ size?: number; thinking?: boolean; className?: string; from?: string; to?: string }> = ({ size = 16, thinking = false, className, from, to }) => {
   const colors = useColors();
   const id = React.useId().replace(/:/g, "");
   return (
@@ -20,8 +20,8 @@ export const AiSpark: React.FC<{ size?: number; thinking?: boolean; className?: 
     >
       <defs>
         <linearGradient id={`ai-${id}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={colors.primary400} />
-          <stop offset="100%" stopColor={colors.secondary500 ?? colors.primary700} />
+          <stop offset="0%" stopColor={from ?? colors.primary400} />
+          <stop offset="100%" stopColor={to ?? colors.secondary500 ?? colors.primary700} />
         </linearGradient>
       </defs>
       <path
